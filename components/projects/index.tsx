@@ -204,18 +204,19 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
       <div className="projects-viewport" ref={viewportRef} id="projectsViewport">
         <div className="projects-rail" ref={railRef} id="projectsRail">
           {projects.map((project) => {
-            const hasLiveDemo = Boolean(project.liveUrl && project.liveUrl.startsWith("http"));
+            const liveUrl = project.resolvedLiveUrl ?? project.liveUrl ?? null;
+            const hasLiveDemo = Boolean(liveUrl && liveUrl.startsWith("http"));
 
             const handleCardClick = () => {
-              if (hasLiveDemo && project.liveUrl) {
-                window.open(project.liveUrl, "_blank", "noopener,noreferrer");
+              if (hasLiveDemo && liveUrl) {
+                window.open(liveUrl, "_blank", "noopener,noreferrer");
               }
             };
 
             const handlePlayClick = (e: React.MouseEvent) => {
               e.stopPropagation();
-              if (hasLiveDemo && project.liveUrl) {
-                window.open(project.liveUrl, "_blank", "noopener,noreferrer");
+              if (hasLiveDemo && liveUrl) {
+                window.open(liveUrl, "_blank", "noopener,noreferrer");
               }
             };
 
@@ -232,8 +233,8 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 e.stopPropagation();
-                if (hasLiveDemo && project.liveUrl) {
-                  window.open(project.liveUrl, "_blank", "noopener,noreferrer");
+                if (hasLiveDemo && liveUrl) {
+                  window.open(liveUrl, "_blank", "noopener,noreferrer");
                 }
               }
             };

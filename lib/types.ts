@@ -32,6 +32,8 @@ export interface PublicProject {
   stack: string;
   techStack: string[];
   liveUrl: string | null;
+  /** Derived live URL for project-card navigation: first valid `link` Resource, else legacy `liveUrl`. */
+  resolvedLiveUrl?: string | null;
   githubUrl?: string;
   repository?: string;
   documentationUrl?: string;

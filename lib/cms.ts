@@ -18,6 +18,7 @@ import {
   cleanStringArray,
   cleanString,
   isNonEmptyString,
+  resolveProjectLiveUrl,
 } from './sanitize';
 import type {
   PublicExperience,
@@ -100,6 +101,10 @@ export const getPublicProjects = cache(async (): Promise<PublicProject[]> => {
         stack: String(plain.stack ?? ''),
         techStack: Array.isArray(plain.techStack) ? plain.techStack.map((t) => cleanString(t)).filter(Boolean) : [],
         liveUrl: isNonEmptyString(plain.liveUrl) ? String(plain.liveUrl).trim() : null,
+        resolvedLiveUrl: resolveProjectLiveUrl({
+          liveUrl: plain.liveUrl,
+          resources: Array.isArray(plain.resources) ? plain.resources : [],
+        }),
         githubUrl: isNonEmptyString(plain.githubUrl) ? String(plain.githubUrl).trim() : undefined,
         repository: isNonEmptyString(plain.repository) ? String(plain.repository).trim() : undefined,
         documentationUrl: isNonEmptyString(plain.documentationUrl) ? String(plain.documentationUrl).trim() : undefined,

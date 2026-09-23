@@ -84,7 +84,7 @@ const RESOURCE_URL_TYPES: ReadonlySet<ResourceType> = new Set([
   'link', 'github', 'figma', 'video', 'documentation', 'other',
 ]);
 
-function isValidHttpUrl(value: string): URL | null {
+export function isValidHttpUrl(value: string): URL | null {
   try {
     const url = new URL(value);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;

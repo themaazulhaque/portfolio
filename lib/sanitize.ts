@@ -1,3 +1,5 @@
+import { isValidHttpUrl } from './validations';
+
 export interface SanitizedLink {
   label: string;
   href: string;
@@ -184,6 +186,34 @@ export function buildCaseStudyResources(input: {
   }
 
   return result;
+}
+
+/**
+ * Resolve the project's live website URL for project-card navigation.
+ *
+ * Priority (deterministic):
+ *   1. First Resource of type `link` whose value is a valid http(s) URL
+ *      (resources keep their CMS ordering).
+ *   2. Legacy `liveUrl` field (backward-compatible fallback).
+ *   3. null — no live link; the card falls back to case-study navigation.
+ *
+ * Only the `link` resource type participates. File types (pdf/apk/zip/…) and
+ * other URL types (github/figma/video/…) never become the live link and remain
+ * case-study-only.
+ */
+export function resolveProjectLiveUrl(input: {
+  liveUrl?: string | null;
+  resources?: Array<{ type?: string | null; label?: string | null; value?: string | null } | null | undefined>;
+}): string | null {
+  if (Array.isArray(input.resources)) {
+    for (const r of input.resources) {
+      if (!r || typeof r !== 'object') continue;
+      if (cleanString(r.type) !== 'link') continue;
+      const value = cleanString(r.value);
+      if (value && isValidHttpUrl(value)) return value;
+    }
+  }
+  return isNonEmptyString(input.liveUrl) ? input.liveUrl.trim() : null;
 }
 
 
