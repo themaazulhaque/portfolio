@@ -73,6 +73,54 @@ export const AdditionalLinkSchema = z.object({
   url: z.string().min(1).trim(),
 });
 
+export const RESOURCE_TYPES = [
+  'link', 'github', 'figma', 'video', 'documentation', 'other',
+  'pdf', 'apk', 'image', 'zip', 'download',
+] as const;
+export type ResourceType = (typeof RESOURCE_TYPES)[number];
+
+/** Resource types whose value is a URL (rather than an uploaded file). */
+const RESOURCE_URL_TYPES: ReadonlySet<ResourceType> = new Set([
+  'link', 'github', 'figma', 'video', 'documentation', 'other',
+]);
+
+function isValidHttpUrl(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+export const ResourceSchema = z.object({
+  type: z.enum(RESOURCE_TYPES).default('link'),
+  label: z.string().min(1, 'Resource label is required').trim(),
+  value: z.string().min(1, 'Resource value is required').trim(),
+}).superRefine((resource, ctx) => {
+  if (!RESOURCE_URL_TYPES.has(resource.type)) return;
+  const url = isValidHttpUrl(resource.value);
+  if (!url) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['value'],
+      message: 'Must be a valid http(s) URL',
+    });
+    return;
+  }
+  if (resource.type === 'github') {
+    const host = url.hostname.toLowerCase();
+    if (host !== 'github.com' && host !== 'www.github.com') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['value'],
+        message: 'Must be a GitHub URL',
+      });
+    }
+  }
+});
+
 export const ProjectSchema = z.object({
   slug: z
     .string()
@@ -112,6 +160,7 @@ export const ProjectSchema = z.object({
   gallery: z.array(z.string()).default([]),
   results: z.array(ResultSchema).default([]),
   additionalLinks: z.array(AdditionalLinkSchema).default([]),
+  resources: z.array(ResourceSchema).default([]),
   featured: z.boolean().default(false),
   published: z.boolean().default(true),
   order: z.number().default(0),

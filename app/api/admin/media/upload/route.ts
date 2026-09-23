@@ -10,12 +10,14 @@ import { isCloudinaryConfigured, uploadToCloudinary } from '@/lib/cloudinary';
 import { isValidOrigin } from '@/lib/csrf';
 
 const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads');
-const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_SIZE = 50 * 1024 * 1024; // 50 MB — accommodates APKs
 
 const ALLOWED_TYPES = new Set([
   'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif',
   'video/mp4', 'video/webm',
   'application/pdf',
+  'application/vnd.android.package-archive',
+  'application/octet-stream',
   'application/zip',
   'application/x-zip-compressed',
 ]);
@@ -29,6 +31,7 @@ const MIME_TO_EXT: Record<string, string> = {
   'video/mp4': 'mp4',
   'video/webm': 'webm',
   'application/pdf': 'pdf',
+  'application/vnd.android.package-archive': 'apk',
   'application/zip': 'zip',
   'application/x-zip-compressed': 'zip',
 };
@@ -91,13 +94,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unsupported file type' }, { status: 415 });
   }
 
+  // Application/octet-stream is only accepted for APK files (some browsers/clients
+  // report APKs with this generic MIME type). Anything else must send a proper MIME.
+  if (effectiveMime === 'application/octet-stream' && !file.name.toLowerCase().endsWith('.apk')) {
+    console.error(`[upload] Rejected octet-stream without .apk extension: ${file.name}`);
+    return NextResponse.json({ error: 'Unsupported file type' }, { status: 415 });
+  }
+
   if (file.size === 0) {
     return NextResponse.json({ error: 'Empty file' }, { status: 400 });
   }
 
   if (file.size > MAX_SIZE) {
     console.error(`[upload] File too large: ${file.size} bytes`);
-    return NextResponse.json({ error: 'File is too large (max 10 MB)' }, { status: 413 });
+    return NextResponse.json({ error: 'File is too large (max 50 MB)' }, { status: 413 });
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
