@@ -1,0 +1,27 @@
+{
+  "key": "desktop",
+  "role": "Desktop / landscape",
+  "source": "videos/herosection-dekstop.mp4",
+  "sourceBytes": 10089742,
+  "sourceWidth": 1920,
+  "sourceHeight": 1080,
+  "width": 1920,
+  "height": 1080,
+  "aspectRatio": 1.777778,
+  "fps": 30,
+  "duration": 6.067,
+  "count": 182,
+  "framePattern": "/frames/desktop/frame-{frame}.webp",
+  "poster": "/frames/desktop/poster.webp",
+  "posterFallback": "/frames/desktop/poster.jpg",
+  "lqip": "data:image/jpeg;base64,/9j/2wBDABISEhITEhQWFhQcHhseHCkmIiImKT4sMCwwLD5eO0U7O0U7XlNlUk1SZVOWdmhodpatkYqRrdK8vNL/+///////2wBDARISEhITEhQWFhQcHhseHCkmIiImKT4sMCwwLD5eO0U7O0U7XlNlUk1SZVOWdmhodpatkYqRrdK8vNL/+///////wgARCAASACADASIAAhEBAxEB/8QAGQAAAwADAAAAAAAAAAAAAAAAAAEEAgMG/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAH/2gAMAwEAAhADEAAAAOGqloVaKZgYI8QP/8QAHRAAAgEEAwAAAAAAAAAAAAAAAQMAAgQREhATIP/aAAgBAQABPwCW6iyrAjl6V45UzrORGsDTt6//xAAUEQEAAAAAAAAAAAAAAAAAAAAg/9oACAECAQE/AB//xAAYEQACAwAAAAAAAAAAAAAAAAABEQAQIf/aAAgBAwEBPwAJ7Df/2Q==",
+  "encoding": {
+    "format": "webp",
+    "quality": 82,
+    "effort": 6
+  },
+  "totalFrameBytes": 9682522,
+  "totalPosterBytes": 61455,
+  "totalBytes": 9743977,
+  "generatedAt": "2026-12-04T17:17:49.835Z"
+}
