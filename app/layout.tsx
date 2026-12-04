@@ -159,7 +159,14 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <noscript>
+          <style>{`
+            .cinematic-hero { height: 100svh !important; }
+          `}</style>
+        </noscript>
+      </body>
     </html>
   );
 }

@@ -16,7 +16,9 @@ html,
 body {
   background: var(--bg-1);
   color: var(--fg-1);
-  overflow-x: hidden;
+  /* `clip` keeps body from becoming a scroll container, which would break the
+     hero's position: sticky stage. */
+  overflow-x: clip;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -2006,7 +2008,6 @@ body.has-custom-cursor .project-card { cursor: none; }
   .review-carousel__arrow { width: 44px; height: 44px; font-size: 1.3rem; }
   .review-form-grid { grid-template-columns: 1fr; }
   .review-carousel__card { width: min(300px, 82vw) !important; height: min(340px, 80vw) !important; }
-  .hero-phase { padding: 0 1.2rem; }
   .cs-meta-row { gap: 0; }
   .cs-meta-cell { min-width: 0; }
   .section-head { flex-direction: column; align-items: flex-start; gap: 1rem; }
@@ -2048,7 +2049,6 @@ body.has-custom-cursor .project-card { cursor: none; }
   .about-top .masthead { font-size: clamp(2.4rem, 16vw, 4rem); }
   .statement { font-size: clamp(1.2rem, 5vw, 1.8rem); max-width: 18ch; }
   .about-paragraph { font-size: var(--text-ui-label); }
-  .hero-phase { padding: 0 0.8rem; }
   .contact-headline { font-size: clamp(1.8rem, 7vw, 3rem); }
   .footer-cta-link { font-size: clamp(1.5rem, 8vw, 2.5rem); }
   .menu-overlay-link { font-size: clamp(1.4rem, 6vh, 2.5rem); }

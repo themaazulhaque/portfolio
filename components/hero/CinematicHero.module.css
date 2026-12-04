@@ -1,0 +1,105 @@
+/**
+ * Visually hidden heading: keeps the homepage's semantic H1 without placing
+ * copy over the film.
+ */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hero {
+  --cinematic-poster-desktop: none;
+  --cinematic-poster-mobile: none;
+
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #000;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: #000;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000;
+  background-image: var(--cinematic-poster-desktop);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.stageContain {
+  background-image: var(--cinematic-poster-mobile);
+  background-size: contain;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.static {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100svh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/**
+ * Before hydration the stage has no active sequence yet. Serve the correct
+ * poster and composition immediately on portrait phones and tablets instead of
+ * showing the desktop still until JavaScript takes over.
+ */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .stage {
+    background-image: var(--cinematic-poster-mobile);
+    background-size: contain;
+  }
+
+  .image {
+    object-fit: contain;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "key": "mobile",
+  "role": "Mobile & portrait tablet",
+  "source": "videos/herosection-mobilw.mp4",
+  "sourceBytes": 7153045,
+  "sourceWidth": 1080,
+  "sourceHeight": 1350,
+  "width": 1080,
+  "height": 1350,
+  "aspectRatio": 0.8,
+  "fps": 30,
+  "duration": 6.067,
+  "count": 182,
+  "framePattern": "/frames/mobile/frame-{frame}.webp",
+  "poster": "/frames/mobile/poster.webp",
+  "posterFallback": "/frames/mobile/poster.jpg",
+  "lqip": "data:image/jpeg;base64,/9j/2wBDABISEhITEhQWFhQcHhseHCkmIiImKT4sMCwwLD5eO0U7O0U7XlNlUk1SZVOWdmhodpatkYqRrdK8vNL/+///////2wBDARISEhITEhQWFhQcHhseHCkmIiImKT4sMCwwLD5eO0U7O0U7XlNlUk1SZVOWdmhodpatkYqRrdK8vNL/+///////wgARCAAoACADASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUCAwQBBv/EABYBAQEBAAAAAAAAAAAAAAAAAAEAAv/aAAwDAQACEAMQAAAA8PfSwnNQ5TjxjhnDlFoiazgawAV//8QAHxAAAgICAgMBAAAAAAAAAAAAAAECAwQREjEQITJC/9oACAEBAAE/ACtQ/RJRl8jXjGxnYuRfh6r59Eu/GJbKPotVl1UtEk0/ZFpDsa6FlW61s5Rf0bNiY2f/xAAZEQEAAgMAAAAAAAAAAAAAAAABABECECH/2gAIAQIBAT8AWoNx6TErf//EABgRAAMBAQAAAAAAAAAAAAAAAAABAhEQ/9oACAEDAQE/AJWsqXJLx6W1T7//2Q==",
+  "encoding": {
+    "format": "webp",
+    "quality": 82,
+    "effort": 6
+  },
+  "totalFrameBytes": 7400814,
+  "totalPosterBytes": 68333,
+  "totalBytes": 7469147,
+  "generatedAt": "2026-12-04T17:19:47.899Z"
+}

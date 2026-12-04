@@ -1,4 +1,4 @@
-import { ImageSequenceHero } from "../components/hero/image-sequence-hero";
+import { CinematicHero } from "../components/hero/CinematicHero";
 import { SiteNav } from "../components/site-nav";
 import { AboutSection } from "../components/about";
 import { ProjectsSection } from "../components/projects";
@@ -35,7 +35,7 @@ export default async function Page() {
     <>
       <SiteNav name={settings.name} email={settings.email} availability={settings.availability} />
       <main>
-        <ImageSequenceHero name={settings.name} title={settings.title} availability={settings.availability} />
+        <CinematicHero heading={settings.name} />
         <AboutSection
           name={settings.name}
           location={settings.location}
