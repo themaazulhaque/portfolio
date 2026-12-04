@@ -5,10 +5,14 @@ const MONGODB_URI = process.env.MONGODB_URI ?? '';
 
 // Augment globalThis to persist connection across hot-reloads in development
 declare global {
-  var _mongooseCache: { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
+  var _mongooseCache: {
+    conn: typeof mongoose | null;
+    promise: Promise<typeof mongoose> | null;
+    owner: typeof mongoose | null;
+  };
 }
 
-const cached = globalThis._mongooseCache ?? { conn: null, promise: null };
+const cached = globalThis._mongooseCache ?? { conn: null, promise: null, owner: null };
 globalThis._mongooseCache = cached;
 
 /**
@@ -26,33 +30,29 @@ export async function connectDB(): Promise<typeof mongoose> {
     throw new Error('Database connection is not configured.');
   }
 
-  // This instance is already connected (or connecting) — nothing to do.
+  // This instance is already connected — nothing to do.
   if (mongoose.connection.readyState === 1) {
     return mongoose;
   }
 
-  // The cached promise/connection was created by a different mongoose instance.
-  if (cached.promise && cached.conn !== mongoose) {
+  // The cached promise belongs to the mongoose instance that created it. A
+  // different instance (e.g. a separate dev bundle) must open its own
+  // connection. `conn` is still null while connecting, so it must not be
+  // treated as foreign: doing that reset the in-flight promise on every
+  // concurrent request and let queries run before the connection was ready
+  // (`bufferCommands = false`), which briefly blanked the site on cold starts.
+  if (cached.owner !== mongoose) {
     cached.promise = null;
     cached.conn = null;
+    cached.owner = mongoose;
   }
 
-  // Wait for the shared connection before running concurrent queries.
-  if (mongoose.connection.readyState === 2 && cached.promise) {
-    cached.conn = await cached.promise;
-    return mongoose;
-  }
-
+  // Concurrent callers await the same promise, which resolves only once the
+  // connection is ready. This also covers the "connecting" state.
   if (!cached.promise) {
-    const opts = {
-      bufferCommands: false,
-    };
-
     cached.promise = mongoose.connect(MONGODB_URI, {
-      ...opts,
+      bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
-    }).then((mgs) => {
-      return mgs;
     });
   }
 
@@ -60,6 +60,7 @@ export async function connectDB(): Promise<typeof mongoose> {
     cached.conn = await cached.promise;
   } catch (e) {
     cached.promise = null;
+    cached.conn = null;
     throw e;
   }
 
