@@ -51,6 +51,17 @@ function padNum(index: number): string {
   return String(index + 1).padStart(2, '0');
 }
 
+/**
+ * Public reads fall back to defaults/empty arrays so the site still renders
+ * when the database is unavailable. Those fallbacks previously swallowed the
+ * error entirely, which meant a bad credential (e.g. a rotated password)
+ * silently blanked every section with no diagnostic. Keep the fallback, but
+ * always surface the reason in the server logs.
+ */
+function reportCmsFailure(operation: string, error: unknown): void {
+  console.error(`[cms] ${operation} failed; serving fallback.`, error);
+}
+
 export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
   try {
     await connectDB();
@@ -58,7 +69,8 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
     if (!s) return DEFAULT_SETTINGS;
     const plain = JSON.parse(JSON.stringify(s)) as Partial<PublicSettings>;
     return { ...DEFAULT_SETTINGS, ...plain };
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicSettings', error);
     return DEFAULT_SETTINGS;
   }
 });
@@ -68,7 +80,8 @@ export const getPublicSocialLinks = cache(async (): Promise<PublicSocialLink[]> 
     await connectDB();
     const items = await SocialLink.find({ visible: true }).sort({ order: 1 }).lean();
     return JSON.parse(JSON.stringify(items)) as PublicSocialLink[];
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicSocialLinks', error);
     return [];
   }
 });
@@ -132,7 +145,8 @@ export const getPublicProjects = cache(async (): Promise<PublicProject[]> => {
         published: plain.published !== false,
       };
     });
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicProjects', error);
     return [];
   }
 });
@@ -236,7 +250,8 @@ export const getPublicExperiences = cache(async (): Promise<PublicExperience[]> 
       const plain = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>;
       return mapExperienceToPublic(plain, i);
     });
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicExperiences', error);
     return [];
   }
 });
@@ -273,7 +288,8 @@ export const getPublicServices = cache(async (): Promise<PublicService[]> => {
       const plain = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>;
       return mapServiceToPublic(plain, i);
     });
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicServices', error);
     return [];
   }
 });
@@ -292,7 +308,8 @@ export const getPublicTech = cache(async (): Promise<PublicTech[]> => {
         featured: Boolean(plain.featured),
       };
     });
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicTech', error);
     return [];
   }
 });
@@ -328,7 +345,8 @@ export const getPublicSkills = cache(async (): Promise<PublicSkill[]> => {
       const plain = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>;
       return mapSkillToPublic(plain);
     });
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicSkills', error);
     return [];
   }
 });
@@ -350,7 +368,8 @@ export const getPublicReviews = cache(async (): Promise<PublicReview[]> => {
         createdAt: String(plain.createdAt ?? ''),
       };
     });
-  } catch {
+  } catch (error) {
+    reportCmsFailure('getPublicReviews', error);
     return [];
   }
 });
