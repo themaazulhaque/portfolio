@@ -5,6 +5,15 @@ import { getPublicSettings, getPublicSocialLinks } from "../lib/cms";
 
 const PRODUCTION_URL = "https://maazulhaque.qd.je";
 
+/**
+ * Local `/uploads/` assets were stored on the old server's ephemeral disk and
+ * are not present in production (media lives on Cloudinary now). Treat those
+ * stale paths as unavailable so metadata never points at a missing file.
+ */
+function isServedAsset(url: string | undefined): url is string {
+  return Boolean(url && !url.startsWith("/uploads/"));
+}
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -19,7 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
     settings.seoDescription ||
     `${name} is a software developer and full-stack engineer based in Delhi, India. Specializing in React, Next.js, React Native, Node.js, and Python. View projects, case studies, and experience.`;
 
-  const ogImage = settings.ogImageUrl || `${PRODUCTION_URL}/favicon.svg`;
+  const ogImage = isServedAsset(settings.ogImageUrl)
+    ? settings.ogImageUrl
+    : `${PRODUCTION_URL}/favicon.svg`;
 
   return {
     title,
@@ -77,6 +88,9 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const settings = await getPublicSettings();
 
   const name = settings.name || "Maazul Haque";
+  const faviconUrl = isServedAsset(settings.faviconUrl)
+    ? settings.faviconUrl
+    : "/favicon.svg";
   const sameAs = (await getPublicSocialLinks())
     .filter((link) => link.visible && link.url)
     .map((link) => link.url);
@@ -87,7 +101,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
       "@type": "Person",
       name,
       url: PRODUCTION_URL,
-      image: settings.aboutPortrait || undefined,
+      image: isServedAsset(settings.aboutPortrait) ? settings.aboutPortrait : undefined,
       jobTitle: settings.title || "Software Engineer",
       description:
         settings.seoDescription ||
@@ -137,11 +151,11 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
-        {settings.faviconUrl ? (
-          <link rel="icon" href={settings.faviconUrl} />
-        ) : (
-          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        )}
+        <link
+          rel="icon"
+          href={faviconUrl}
+          type={faviconUrl.endsWith(".svg") ? "image/svg+xml" : undefined}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
@@ -150,7 +164,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         />
         <link rel="preload" href="https://fonts.gstatic.com/s/cinzel/v23/8vIU7ww63mVu7gtR-kwKxNvkNOjw-tbnTYrvDE5ZdqU.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="apple-touch-icon" href={settings.faviconUrl || "/favicon.svg"} />
+        <link rel="apple-touch-icon" href={faviconUrl} />
         <meta name="theme-color" content="#060608" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
