@@ -104,7 +104,7 @@ export function buildCaseStudyLinks(input: {
   documentationUrl?: string;
   figmaUrl?: string;
   casePdfUrl?: string;
-  additionalLinks?: Array<{ label?: string | null; url?: string | null } | null | undefined>;
+  additionalLinks?: Array<{ label?: string | null; href?: string | null; url?: string | null } | null | undefined>;
 }): SanitizedLink[] {
   return compactLinks([
     isNonEmptyString(input.liveUrl) ? { label: 'Live Demo', href: input.liveUrl.trim() } : null,
@@ -118,7 +118,7 @@ export function buildCaseStudyLinks(input: {
     ...(input.additionalLinks ?? [])
       .map((link) => {
         const label = cleanString(link?.label);
-        const href = cleanString(link?.url);
+        const href = cleanString(link?.href ?? link?.url);
         return label && href ? { label, href } : null;
       })
       .filter((link): link is SanitizedLink => link !== null),
@@ -140,7 +140,7 @@ export function buildCaseStudyResources(input: {
   videoUrl?: string;
   demoCredentials?: string;
   clientWebsite?: string;
-  additionalLinks?: Array<{ label?: string | null; url?: string | null } | null | undefined>;
+  additionalLinks?: Array<{ label?: string | null; href?: string | null; url?: string | null } | null | undefined>;
   resources?: Array<{ type?: string | null; label?: string | null; value?: string | null } | null | undefined>;
 }): SanitizedResource[] {
   const result: SanitizedResource[] = [];
@@ -157,7 +157,10 @@ export function buildCaseStudyResources(input: {
     }
   }
 
-  if (result.length > 0) return result;
+  // Legacy dedicated URL fields stay available even when `resources` already
+  // contains entries. Append only the ones not already represented so a project
+  // saved before the resource migration does not silently lose its links.
+  const seenValues = new Set(result.map((item) => item.value));
 
   const legacyMap: Array<{ type: string; label: string; value: string } | null> = [
     isNonEmptyString(input.liveUrl) ? { type: 'link', label: 'Live Demo', value: input.liveUrl!.trim() } : null,
@@ -171,16 +174,20 @@ export function buildCaseStudyResources(input: {
   ];
 
   for (const item of legacyMap) {
-    if (item) result.push(item);
+    if (item && !seenValues.has(item.value)) {
+      result.push(item);
+      seenValues.add(item.value);
+    }
   }
 
   if (Array.isArray(input.additionalLinks)) {
     for (const link of input.additionalLinks) {
       if (!link || typeof link !== 'object') continue;
       const label = cleanString(link.label);
-      const value = cleanString(link.url);
-      if (label && value) {
+      const value = cleanString(link.href ?? link.url);
+      if (label && value && !seenValues.has(value)) {
         result.push({ type: 'link', label, value });
+        seenValues.add(value);
       }
     }
   }

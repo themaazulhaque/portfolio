@@ -7,13 +7,24 @@ interface ISvc { _id: string; title: string; description: string; icon?: string;
 export function ServicesTable({ initialItems }: { initialItems: ISvc[] }) {
   const [items, setItems] = useState(initialItems);
   const [, startTransition] = useTransition();
+  const [error, setError] = useState('');
   function handleDelete(id: string) {
     if (!confirm('Delete?')) return;
-    startTransition(async () => { await deleteService(id); setItems((p) => p.filter((x) => x._id !== id)); });
+    setError('');
+    startTransition(async () => {
+      const res = await deleteService(id);
+      if (res?.error) {
+        setError(res.error);
+        return;
+      }
+      setItems((p) => p.filter((x) => x._id !== id));
+    });
   }
   if (!items.length) return <div className="empty"><div className="empty-icon">◇</div><div className="empty-text">No services yet</div></div>;
   return (
-    <div className="table-wrap">
+    <div>
+      {error && <div className="alert alert-error" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
+      <div className="table-wrap">
       <table>
         <thead><tr><th>Title</th><th>Description</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
         <tbody>{items.map((s) => (
@@ -27,6 +38,7 @@ export function ServicesTable({ initialItems }: { initialItems: ISvc[] }) {
           </tr>
         ))}</tbody>
       </table>
+    </div>
     </div>
   );
 }

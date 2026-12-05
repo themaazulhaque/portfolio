@@ -47,7 +47,7 @@ export interface PublicProject {
   process: { step: string; title: string; desc: string }[];
   gallery: string[];
   results: { metric: string; label: string }[];
-  additionalLinks?: { label: string; url: string }[];
+  additionalLinks?: { label: string; href: string }[];
   resources?: { type: string; label: string; value: string }[];
   featured: boolean;
 }
@@ -176,6 +176,27 @@ export interface PublicReview {
 }
 
 // ==========================================
+// PUBLIC ACHIEVEMENT
+// ==========================================
+/**
+ * A credential, award or milestone shown in the public Achievements section.
+ * Only `published` records are returned by `getPublicAchievements`.
+ */
+export interface PublicAchievement {
+  _id: string;
+  title: string;
+  issuer: string;
+  category: string;
+  /** Human-readable issue date, e.g. "2025" or "Mar 2025". */
+  issueDate: string;
+  credentialId: string;
+  credentialUrl?: string;
+  description: string;
+  image: string;
+  pdfUrl?: string;
+}
+
+// ==========================================
 // ADMIN TYPES (serializable, for client components)
 // ==========================================
 
@@ -224,6 +245,25 @@ export interface AdminProject {
   featured?: boolean;
   published?: boolean;
   order?: number;
+}
+
+/**
+ * Serializable achievement shape for admin table and forms.
+ * Mirrors the raw Mongoose document after JSON serialization.
+ */
+export interface AdminAchievement {
+  _id: string;
+  title: string;
+  issuer?: string;
+  category?: string;
+  issueDate?: string;
+  credentialId?: string;
+  credentialUrl?: string;
+  description?: string;
+  image?: string;
+  pdfUrl?: string;
+  order: number;
+  published: boolean;
 }
 
 /**

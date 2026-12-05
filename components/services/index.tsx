@@ -7,6 +7,7 @@ import type { PublicService } from "../../lib/types";
 
 interface ServicesSectionProps {
   services: PublicService[];
+  kickerNum?: string;
 }
 
 /**
@@ -14,7 +15,7 @@ interface ServicesSectionProps {
  * hover (surface lift, top accent line, title/index brighten,
  * arrow slide) plus a GSAP stagger entry reveal.
  */
-export function ServicesSection({ services }: ServicesSectionProps) {
+export function ServicesSection({ services, kickerNum = "06" }: ServicesSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
       <div className="container section-head">
         <div>
           <p className="kicker">
-            <span className="kicker-num">05</span> Services
+            <span className="kicker-num">{kickerNum}</span> Services
           </p>
           <h2 className="masthead" data-reveal>
             What I Do

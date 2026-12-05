@@ -44,7 +44,7 @@ export default function CaseStudyContent({
     clientWebsite: project.clientWebsite,
     additionalLinks: (project.additionalLinks ?? []).map((link) => ({
       label: link?.label,
-      url: link?.url,
+      href: link?.href,
     })),
     resources: (project.resources ?? []).map((r) => ({
       type: r?.type,
@@ -156,6 +156,13 @@ export default function CaseStudyContent({
               </a>
             )}
           </div>
+
+          {hasText(project.demoCredentials) && (
+            <div className="cs-demo" data-case-reveal>
+              <span className="cs-demo-label">Demo Access</span>
+              <p className="cs-demo-value">{project.demoCredentials}</p>
+            </div>
+          )}
         </div>
       </section>
 

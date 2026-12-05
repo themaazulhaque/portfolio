@@ -10,6 +10,7 @@ import {
   SiteSettings,
   SocialLink,
   Review,
+  Achievement,
 } from './models';
 import {
   cleanLinks,
@@ -20,6 +21,7 @@ import {
   isNonEmptyString,
   resolveProjectLiveUrl,
 } from './sanitize';
+import { servedMediaUrl, servedMediaUrlOptional } from './media';
 import type {
   PublicExperience,
   PublicProject,
@@ -29,6 +31,7 @@ import type {
   PublicSocialLink,
   PublicTech,
   PublicReview,
+  PublicAchievement,
 } from './types';
 
 export const DEFAULT_SETTINGS: PublicSettings = {
@@ -68,7 +71,14 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
     const s = await SiteSettings.findOne().lean();
     if (!s) return DEFAULT_SETTINGS;
     const plain = JSON.parse(JSON.stringify(s)) as Partial<PublicSettings>;
-    return { ...DEFAULT_SETTINGS, ...plain };
+    return {
+      ...DEFAULT_SETTINGS,
+      ...plain,
+      ogImageUrl: servedMediaUrl(plain.ogImageUrl),
+      faviconUrl: servedMediaUrl(plain.faviconUrl),
+      aboutPortrait: servedMediaUrl(plain.aboutPortrait),
+      resumeUrl: servedMediaUrl(plain.resumeUrl),
+    };
   } catch (error) {
     reportCmsFailure('getPublicSettings', error);
     return DEFAULT_SETTINGS;
@@ -102,11 +112,11 @@ export const getPublicProjects = cache(async (): Promise<PublicProject[]> => {
         title: String(plain.title ?? ''),
         subtitle: String(plain.subtitle ?? ''),
         desc: String(plain.desc ?? ''),
-        image: String(plain.image ?? ''),
-        coverImage: String(plain.coverImage || plain.image || ''),
-        thumbnailImage: isNonEmptyString(plain.thumbnailImage) ? String(plain.thumbnailImage) : undefined,
-        logoImage: isNonEmptyString(plain.logoImage) ? String(plain.logoImage) : undefined,
-        featureBanner: isNonEmptyString(plain.featureBanner) ? String(plain.featureBanner) : undefined,
+        image: servedMediaUrl(String(plain.image ?? '')),
+        coverImage: servedMediaUrl(String(plain.coverImage || plain.image || '')),
+        thumbnailImage: servedMediaUrlOptional(plain.thumbnailImage),
+        logoImage: servedMediaUrlOptional(plain.logoImage),
+        featureBanner: servedMediaUrlOptional(plain.featureBanner),
         client: String(plain.client ?? ''),
         clientWebsite: isNonEmptyString(plain.clientWebsite) ? String(plain.clientWebsite) : undefined,
         year: String(plain.year ?? ''),
@@ -129,7 +139,9 @@ export const getPublicProjects = cache(async (): Promise<PublicProject[]> => {
         challenge: cleanStringArray(plain.challenge),
         solution: cleanStringArray(plain.solution),
         process: cleanProcess(plain.process),
-        gallery: cleanStringArray(plain.gallery),
+        gallery: cleanStringArray(plain.gallery)
+          .map((url) => servedMediaUrl(url))
+          .filter((url) => url.length > 0),
         results: cleanResults(plain.results),
         additionalLinks: cleanLinks(plain.additionalLinks),
         resources: Array.isArray(plain.resources) ? plain.resources
@@ -304,7 +316,7 @@ export const getPublicTech = cache(async (): Promise<PublicTech[]> => {
         _id: String(plain._id ?? ''),
         name: String(plain.name ?? ''),
         cat: String(plain.category ?? ''),
-        logo: typeof plain.logo === 'string' && plain.logo ? plain.logo : '',
+        logo: servedMediaUrl(typeof plain.logo === 'string' ? plain.logo : ''),
         featured: Boolean(plain.featured),
       };
     });
@@ -351,6 +363,40 @@ export const getPublicSkills = cache(async (): Promise<PublicSkill[]> => {
   }
 });
 
+/**
+ * Returns every published achievement, ordered by the admin-defined `order`
+ * (ascending) then newest first. Returns an empty array when none exist, so the
+ * public section can render nothing until real credentials are added.
+ */
+export const getPublicAchievements = cache(async (): Promise<PublicAchievement[]> => {
+  try {
+    await connectDB();
+    const items = await Achievement.find({ published: true })
+      .sort({ order: 1, createdAt: -1 })
+      .lean();
+    return items
+      .map((doc) => {
+        const plain = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>;
+        return {
+          _id: String(plain._id ?? ''),
+          title: cleanString(plain.title),
+          issuer: cleanString(plain.issuer),
+          category: cleanString(plain.category),
+          issueDate: cleanString(plain.issueDate),
+          credentialId: cleanString(plain.credentialId),
+          credentialUrl: isNonEmptyString(plain.credentialUrl) ? String(plain.credentialUrl).trim() : undefined,
+          description: cleanString(plain.description),
+          image: servedMediaUrl(cleanString(plain.image)),
+          pdfUrl: servedMediaUrlOptional(plain.pdfUrl),
+        };
+      })
+      .filter((item) => item.title.length > 0);
+  } catch (error) {
+    reportCmsFailure('getPublicAchievements', error);
+    return [];
+  }
+});
+
 export const getPublicReviews = cache(async (): Promise<PublicReview[]> => {
   try {
     await connectDB();
@@ -364,7 +410,7 @@ export const getPublicReviews = cache(async (): Promise<PublicReview[]> => {
         name: String(plain.name ?? ''),
         designation: isNonEmptyString(plain.designation) ? String(plain.designation) : '',
         review: String(plain.review ?? ''),
-        image: isNonEmptyString(plain.image) ? String(plain.image) : '',
+        image: servedMediaUrl(isNonEmptyString(plain.image) ? String(plain.image) : ''),
         createdAt: String(plain.createdAt ?? ''),
       };
     });

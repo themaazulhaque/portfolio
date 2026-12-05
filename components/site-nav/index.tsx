@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger } from "../../lib/gsap";
 import { availabilityLabel } from "../../lib/types";
 
-const NAV_LINKS = [
-  { num: "01", label: "About", href: "#about" },
-  { num: "02", label: "Work", href: "#projects" },
-  { num: "03", label: "Career", href: "#experience" },
-  { num: "04", label: "Stack", href: "#stack" },
-  { num: "05", label: "Services", href: "#services" },
-  { num: "06", label: "Contact", href: "#contact" }
+const BASE_NAV_LINKS = [
+  { label: "About", href: "#about" },
+  { label: "Work", href: "#projects" },
+  { label: "Career", href: "#experience" },
+  { label: "Achievements", href: "#achievements", requiresAchievements: true },
+  { label: "Stack", href: "#stack" },
+  { label: "Services", href: "#services" },
+  { label: "Reviews", href: "#reviews" },
+  { label: "Contact", href: "#contact" }
 ];
 
 const EASE = "power3.out";
@@ -24,15 +27,22 @@ interface SiteNavProps {
   name?: string;
   email?: string;
   availability?: string;
+  showAchievements?: boolean;
 }
 
 /**
  * Persistent minimal top bar + ambient film grain + custom cursor + Fullscreen GSAP Nav Overlay.
  */
-export function SiteNav({ name, email, availability }: SiteNavProps) {
+export function SiteNav({ name, email, availability, showAchievements = false }: SiteNavProps) {
   const brand = (name || "Maazul Haque").split(" ")[0];
   const contactEmail = email || "hello@maazul.dev";
   const statusLabel = availabilityLabel(availability || "available");
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const toHref = (href: string) => (isHome ? href : `/${href}`);
+  const navLinks = BASE_NAV_LINKS
+    .filter((link) => !link.requiresAchievements || showAchievements)
+    .map((link, index) => ({ ...link, num: String(index + 1).padStart(2, "0") }));
   const topbarRef = useRef<HTMLElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -249,13 +259,13 @@ export function SiteNav({ name, email, availability }: SiteNavProps) {
       </div>
 
       <header className="topbar" id="topbar" ref={topbarRef}>
-        <a className="tb-brand" href="#about">
+        <a className="tb-brand" href={toHref("#about")}>
           <span className="tb-brand-dot" aria-hidden="true" />
           {brand}
         </a>
         <nav className="tb-index" aria-label="Section index">
-          {NAV_LINKS.map((link) => (
-            <a key={link.num} href={link.href}>
+          {navLinks.map((link) => (
+            <a key={link.num} href={toHref(link.href)}>
               <span className="tb-num">{link.num}</span>
               {link.label}
             </a>
@@ -270,7 +280,7 @@ export function SiteNav({ name, email, availability }: SiteNavProps) {
           >
             MENU
           </button>
-          <a className="tb-cta" data-magnetic href="#contact">
+          <a className="tb-cta" data-magnetic href={toHref("#contact")}>
             Get in touch
           </a>
         </div>
@@ -297,12 +307,13 @@ export function SiteNav({ name, email, availability }: SiteNavProps) {
           </div>
 
           <nav className="menu-overlay-nav" aria-label="Fullscreen Navigation">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.num}
                 className="menu-overlay-link"
-                href={link.href}
+                href={toHref(link.href)}
                 onClick={(e) => {
+                  if (!isHome) return;
                   e.preventDefault();
                   handleLinkClick(link.href);
                 }}

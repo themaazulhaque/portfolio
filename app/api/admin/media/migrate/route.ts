@@ -13,9 +13,15 @@ function isLocalUrl(url: string): boolean {
   return url.startsWith('/uploads/') || url.includes('/uploads/');
 }
 
-function getLocalFilePath(url: string): string {
-  const clean = url.replace(/^\//, '');
-  return path.join(process.cwd(), 'public', clean);
+function getLocalFilePath(url: string): string | null {
+  const publicDir = path.resolve(process.cwd(), 'public');
+  const clean = url.replace(/^\/+/, '');
+  const resolved = path.resolve(publicDir, clean);
+  // Never read outside public/ — a crafted /uploads/../../ path must not escape.
+  if (resolved !== publicDir && !resolved.startsWith(publicDir + path.sep)) {
+    return null;
+  }
+  return resolved;
 }
 
 interface MigrationEntry {
@@ -53,6 +59,9 @@ export async function POST(request: NextRequest) {
       return { oldUrl: url, newUrl: url, status: 'skipped' };
     }
     const localPath = getLocalFilePath(url);
+    if (!localPath) {
+      return { oldUrl: url, newUrl: url, status: 'error', error: 'Invalid local path' };
+    }
     if (!existsSync(localPath)) {
       return { oldUrl: url, newUrl: url, status: 'skipped', error: 'File not found locally' };
     }

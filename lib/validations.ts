@@ -127,8 +127,8 @@ export const ProjectSchema = z.object({
     .trim()
     .min(1, 'Slug is required')
     .regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric and hyphens only'),
-  cat: z.string().min(1, 'Category is required'),
-  title: z.string().min(1, 'Title is required'),
+  cat: z.string().trim().min(1, 'Category is required'),
+  title: z.string().trim().min(1, 'Title is required'),
   subtitle: z.string().optional().or(z.literal('')),
   desc: z.string().optional().or(z.literal('')),
   image: z.string().optional().or(z.literal('')).transform(v => v === '' ? undefined : v),
@@ -171,10 +171,10 @@ export type ProjectInput = z.infer<typeof ProjectSchema>;
 // EXPERIENCE
 // ==========================================
 export const ExperienceSchema = z.object({
-  company: z.string().min(1, 'Company is required'),
-  role: z.string().min(1, 'Role is required'),
-  period: z.string().min(1, 'Period is required'),
-  startDate: z.string().min(1, 'Start date is required'),
+  company: z.string().trim().min(1, 'Company is required'),
+  role: z.string().trim().min(1, 'Role is required'),
+  period: z.string().trim().min(1, 'Period is required'),
+  startDate: z.string().trim().min(1, 'Start date is required'),
   endDate: z.string().optional(),
   current: z.boolean().default(false),
   description: z.string().default(''),
@@ -219,6 +219,24 @@ export const TechSchema = z.object({
 export type TechInput = z.infer<typeof TechSchema>;
 
 // ==========================================
+// ACHIEVEMENT
+// ==========================================
+export const AchievementSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(160, 'Title is too long'),
+  issuer: z.string().trim().max(160, 'Issuer is too long').optional().or(z.literal('')),
+  category: z.string().trim().max(80, 'Category is too long').optional().or(z.literal('')),
+  issueDate: z.string().trim().max(40, 'Issue date is too long').optional().or(z.literal('')),
+  credentialId: z.string().trim().max(160, 'Credential ID is too long').optional().or(z.literal('')),
+  credentialUrl: optionalUrlField(),
+  description: z.string().trim().max(2000, 'Description is too long').optional().or(z.literal('')),
+  image: z.string().optional().or(z.literal('')).transform((v) => (v === '' ? undefined : v)),
+  pdfUrl: optionalUrlField(),
+  order: z.number().default(0),
+  published: z.boolean().default(true),
+});
+export type AchievementInput = z.infer<typeof AchievementSchema>;
+
+// ==========================================
 // TESTIMONIAL
 // ==========================================
 export const TestimonialSchema = z.object({
@@ -234,22 +252,33 @@ export const TestimonialSchema = z.object({
 export type TestimonialInput = z.infer<typeof TestimonialSchema>;
 
 // ==========================================
+// CONTACT MESSAGE (public form)
+// ==========================================
+export const ContactMessageSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(120, 'Name is too long'),
+  email: z.string().email('Enter a valid email address').trim().toLowerCase().max(254, 'Email is too long'),
+  subject: z.string().trim().max(200, 'Subject is too long').optional().or(z.literal('')),
+  message: z.string().trim().min(1, 'Message is required').max(5000, 'Message is too long'),
+});
+export type ContactMessageInput = z.infer<typeof ContactMessageSchema>;
+
+// ==========================================
 // REVIEW
 // ==========================================
 export const ReviewSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100, 'Name is too long').trim(),
-  email: z.string().email('Valid email is required').max(254, 'Email is too long').trim(),
-  designation: z.string().max(100, 'Designation is too long').trim().optional().or(z.literal('')),
-  review: z.string().min(10, 'Review must be at least 10 characters').max(2000, 'Review is too long').trim(),
+  name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
+  email: z.string().email('Valid email is required').trim().max(254, 'Email is too long'),
+  designation: z.string().trim().max(100, 'Designation is too long').optional().or(z.literal('')),
+  review: z.string().trim().min(10, 'Review must be at least 10 characters').max(2000, 'Review is too long'),
   image: z.string().optional().or(z.literal('')),
 });
 export type ReviewInput = z.infer<typeof ReviewSchema>;
 
 export const ReviewAdminSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(100).trim(),
-  email: z.string().email().max(254).trim().optional().or(z.literal('')),
-  designation: z.string().max(100).trim().optional().or(z.literal('')),
-  review: z.string().min(10).max(2000).trim(),
+  name: z.string().trim().min(1, 'Name is required').max(100),
+  email: z.string().email().trim().max(254).optional().or(z.literal('')),
+  designation: z.string().trim().max(100).optional().or(z.literal('')),
+  review: z.string().trim().min(10).max(2000),
   image: z.string().optional().or(z.literal('')),
   status: z.enum(['pending', 'approved', 'rejected']),
 });
@@ -279,8 +308,11 @@ export type SiteSettingsInput = z.infer<typeof SiteSettingsSchema>;
 // SOCIAL LINK
 // ==========================================
 export const SocialLinkSchema = z.object({
-  platform: z.string().min(1, 'Platform is required'),
-  url: z.string().url('Must be a valid URL'),
+  platform: z.string().trim().min(1, 'Platform is required'),
+  url: z
+    .string()
+    .trim()
+    .url('Must be a valid URL'),
   order: z.number().default(0),
   visible: z.boolean().default(true),
 });

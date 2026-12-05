@@ -7,6 +7,7 @@ import { ContactMessage } from '@/lib/models';
 import { auditLog } from '@/lib/audit';
 import { getSession } from '@/lib/session';
 import { rateLimit } from '@/lib/rate-limit';
+import { ContactMessageSchema, getValidationErrorMessage } from '@/lib/validations';
 import { redirect } from 'next/navigation';
 import { sendContactNotification, sendContactAcknowledgement } from '@/lib/email';
 
@@ -35,9 +36,10 @@ export async function markMessageRead(id: string, read: boolean): Promise<Action
   await requireAdmin();
   try {
     await connectDB();
-    await ContactMessage.findByIdAndUpdate(id, { read });
+    const updated = await ContactMessage.findByIdAndUpdate(id, { read }, { new: true });
+    if (!updated) return { error: 'Message not found. It may already have been deleted.' };
     await auditLog({ action: read ? 'MARK_READ' : 'MARK_UNREAD', resource: 'message', resourceId: id });
-    revalidatePath('/admin/messages');
+    revalidatePath('/admin/dashboard/messages');
     return { success: true };
   } catch {
     return { error: 'Failed to update message.' };
@@ -48,9 +50,10 @@ export async function deleteMessage(id: string): Promise<ActionState> {
   await requireAdmin();
   try {
     await connectDB();
-    await ContactMessage.findByIdAndDelete(id);
+    const deleted = await ContactMessage.findByIdAndDelete(id);
+    if (!deleted) return { error: 'Message not found. It may already have been deleted.' };
     await auditLog({ action: 'DELETE', resource: 'message', resourceId: id });
-    revalidatePath('/admin/messages');
+    revalidatePath('/admin/dashboard/messages');
     return { success: true };
   } catch {
     return { error: 'Failed to delete message.' };
@@ -73,21 +76,23 @@ export async function createContactMessage(
     };
   }
 
-  const raw = {
-    name: (formData.get('name') as string)?.trim(),
-    email: (formData.get('email') as string)?.trim(),
-    subject: (formData.get('subject') as string)?.trim(),
-    message: (formData.get('message') as string)?.trim(),
-  };
+  const parsed = ContactMessageSchema.safeParse({
+    name: formData.get('name'),
+    email: formData.get('email'),
+    subject: formData.get('subject'),
+    message: formData.get('message'),
+  });
 
-  if (!raw.name || !raw.email || !raw.message) {
-    return { error: 'Name, email and message are required.' };
+  if (!parsed.success) {
+    return { error: getValidationErrorMessage(parsed.error) };
   }
+
+  const raw = parsed.data;
 
   try {
     await connectDB();
     await ContactMessage.create(raw);
-    revalidatePath('/admin/messages');
+    revalidatePath('/admin/dashboard/messages');
 
     // Fire emails — do not block the response
     sendContactNotification(raw).then((r) => {

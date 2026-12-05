@@ -1,34 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { decrypt } from './lib/session';
-import { rateLimit } from './lib/rate-limit';
-
-const LOGIN_MAX_ATTEMPTS = 5;
-const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
-function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-    request.headers.get('x-real-ip') ??
-    'unknown'
-  );
-}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAdminRoute = pathname.startsWith('/admin');
+  const isAdminApi = pathname.startsWith('/api/admin');
   const isLoginPage = pathname === '/admin' || pathname === '/admin/login';
-  const isApiAuth = pathname === '/api/admin/auth/login';
 
-  // Apply rate limiting to login API
-  if (isApiAuth && request.method === 'POST') {
-    const ip = getClientIp(request);
-    const { allowed } = rateLimit(`login:${ip}`, { limit: LOGIN_MAX_ATTEMPTS, windowMs: LOGIN_WINDOW_MS });
-    if (!allowed) {
-      return NextResponse.json(
-        { error: 'Too many login attempts. Try again in 15 minutes.' },
-        { status: 429 }
-      );
+  // Defense-in-depth for admin APIs. Individual handlers still verify the
+  // session, but reject unauthenticated requests here before they reach them.
+  if (isAdminApi) {
+    const token = request.cookies.get('admin_session')?.value;
+    if (!token) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const session = await decrypt(token);
+    if (!session || new Date(session.expiresAt) < new Date()) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
   }
 

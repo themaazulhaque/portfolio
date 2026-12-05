@@ -3,6 +3,7 @@ import { SiteNav } from "../components/site-nav";
 import { AboutSection } from "../components/about";
 import { ProjectsSection } from "../components/projects";
 import { ExperienceSection } from "../components/experience";
+import { AchievementsSection } from "../components/achievements";
 import { StackSection } from "../components/stack";
 import { ServicesSection } from "../components/services";
 import { ReviewsSection } from "../components/reviews";
@@ -15,25 +16,37 @@ import {
   getPublicExperiences,
   getPublicServices,
   getPublicTech,
-  getPublicReviews
+  getPublicReviews,
+  getPublicAchievements
 } from "../lib/cms";
 
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const [settings, socialLinks, projects, experiences, services, tech, reviews] = await Promise.all([
+  const [settings, socialLinks, projects, experiences, services, tech, reviews, achievements] = await Promise.all([
     getPublicSettings(),
     getPublicSocialLinks(),
     getPublicProjects(),
     getPublicExperiences(),
     getPublicServices(),
     getPublicTech(),
-    getPublicReviews()
+    getPublicReviews(),
+    getPublicAchievements()
   ]);
+
+  // The achievements chapter is optional. Shift the section numerals so the
+  // editorial sequence stays continuous whether or not it is populated.
+  const chapterOffset = achievements.length > 0 ? 1 : 0;
+  const num = (base: number) => String(base + chapterOffset).padStart(2, "0");
 
   return (
     <>
-      <SiteNav name={settings.name} email={settings.email} availability={settings.availability} />
+      <SiteNav
+        name={settings.name}
+        email={settings.email}
+        availability={settings.availability}
+        showAchievements={achievements.length > 0}
+      />
       <main>
         <CinematicHero heading={settings.name} />
         <AboutSection
@@ -44,12 +57,13 @@ export default async function Page() {
         />
         <ProjectsSection projects={projects} />
         <ExperienceSection experiences={experiences} />
-        <StackSection tech={tech} />
-        <ServicesSection services={services} />
-        <ReviewsSection reviews={reviews} />
-        <ContactSection settings={settings} socialLinks={socialLinks} />
+        <AchievementsSection achievements={achievements} />
+        <StackSection tech={tech} kickerNum={num(4)} />
+        <ServicesSection services={services} kickerNum={num(5)} />
+        <ReviewsSection reviews={reviews} kickerNum={num(6)} />
+        <ContactSection settings={settings} socialLinks={socialLinks} kickerNum={num(7)} />
       </main>
-      <FooterSection settings={settings} socialLinks={socialLinks} />
+      <FooterSection settings={settings} socialLinks={socialLinks} kickerNum={num(8)} />
     </>
   );
 }

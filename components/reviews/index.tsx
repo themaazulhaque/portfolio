@@ -7,6 +7,7 @@ import type { PublicReview } from "../../lib/types";
 
 interface ReviewsSectionProps {
   reviews: PublicReview[];
+  kickerNum?: string;
 }
 
 function getInitials(name: string): string {
@@ -31,7 +32,7 @@ const SIDE_TILT = 23;
 const GAP = 4;
 const OPACITY_DIM = 0.61;
 
-export function ReviewsSection({ reviews }: ReviewsSectionProps) {
+export function ReviewsSection({ reviews, kickerNum = "07" }: ReviewsSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -235,7 +236,7 @@ export function ReviewsSection({ reviews }: ReviewsSectionProps) {
           <div className="section-head">
             <div>
               <p className="kicker">
-                <span className="kicker-num">07</span> Client Reviews
+                <span className="kicker-num">{kickerNum}</span> Client Reviews
               </p>
               <h2 className="masthead" data-reveal>
                 What Clients Say
@@ -273,7 +274,7 @@ export function ReviewsSection({ reviews }: ReviewsSectionProps) {
         <div className="section-head">
           <div>
             <p className="kicker">
-              <span className="kicker-num">07</span> Client Reviews
+              <span className="kicker-num">{kickerNum}</span> Client Reviews
             </p>
             <h2 className="masthead" data-reveal>
               What Clients Say

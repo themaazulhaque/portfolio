@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
@@ -164,6 +165,7 @@ export async function POST(request: NextRequest) {
     });
 
     await auditLog({ action: 'UPLOAD', resource: 'media', resourceId: media._id.toString(), details: safeFileName(file.name) });
+    revalidatePath('/admin/dashboard/media');
 
     console.log(`[upload] Saved media record: ${media._id} → ${url}`);
     return NextResponse.json({ media: JSON.parse(JSON.stringify(media)) });
