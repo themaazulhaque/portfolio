@@ -93,13 +93,23 @@ export const getPublicSettings = cache(async (): Promise<PublicSettings> => {
     const s = await SiteSettings.findOne().lean();
     if (!s) return DEFAULT_SETTINGS;
     const plain = JSON.parse(JSON.stringify(s)) as Partial<PublicSettings>;
+    // Pick the declared fields explicitly. `lean()` returns the raw document,
+    // so spreading the whole object would leak retired fields (e.g. the removed
+    // `testimonialVideo` value still present in the database) into the public
+    // payload rather than leaving them dormant.
     return {
-      ...DEFAULT_SETTINGS,
-      ...plain,
-      ogImageUrl: servedMediaUrl(plain.ogImageUrl),
-      faviconUrl: servedMediaUrl(plain.faviconUrl),
-      aboutPortrait: servedMediaUrl(plain.aboutPortrait),
-      resumeUrl: servedMediaUrl(plain.resumeUrl),
+      name: plain.name ?? DEFAULT_SETTINGS.name,
+      title: plain.title ?? DEFAULT_SETTINGS.title,
+      email: plain.email ?? DEFAULT_SETTINGS.email,
+      phone: plain.phone ?? DEFAULT_SETTINGS.phone,
+      location: plain.location ?? DEFAULT_SETTINGS.location,
+      availability: plain.availability ?? DEFAULT_SETTINGS.availability,
+      resumeUrl: servedMediaUrl(plain.resumeUrl ?? DEFAULT_SETTINGS.resumeUrl),
+      seoTitle: plain.seoTitle ?? DEFAULT_SETTINGS.seoTitle,
+      seoDescription: plain.seoDescription ?? DEFAULT_SETTINGS.seoDescription,
+      ogImageUrl: servedMediaUrl(plain.ogImageUrl ?? DEFAULT_SETTINGS.ogImageUrl),
+      faviconUrl: servedMediaUrl(plain.faviconUrl ?? DEFAULT_SETTINGS.faviconUrl),
+      aboutPortrait: servedMediaUrl(plain.aboutPortrait ?? DEFAULT_SETTINGS.aboutPortrait),
     };
   } catch (error) {
     reportCmsFailure('getPublicSettings', error);
