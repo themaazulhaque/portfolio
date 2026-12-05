@@ -33,21 +33,25 @@ export async function generateMetadata(): Promise<Metadata> {
     : `${PRODUCTION_URL}/favicon.svg`;
 
   /**
-   * Icon chain. A CMS-uploaded favicon still wins when present, but the
-   * built-in set is always declared so browsers, the web manifest and search
-   * engines can each pick the format and size they need. Declaring these here
-   * (rather than with hand-written <link> tags) keeps a single source of
-   * truth and avoids duplicate/conflicting rel="icon" declarations.
+   * Icon chain.
+   *
+   * The correctly-sized brand icons come FIRST so the browser tab always shows
+   * a crisp mark. A CMS-uploaded favicon is kept, but listed last and only as
+   * a large icon: an arbitrary upload (a 1254×1254 low-contrast photo, say)
+   * declared with `sizes="any"` ahead of the sized icons gets downscaled into a
+   * washed-out blob at 16×16 and effectively makes the tab icon disappear.
    */
+  const cmsFavicon = isServedAsset(settings.faviconUrl)
+    ? { url: settings.faviconUrl, type: settings.faviconUrl.endsWith(".svg") ? "image/svg+xml" as const : "image/png" as const, sizes: "192x192 512x512" }
+    : null;
+
   const icons: Metadata["icons"] = {
     icon: [
-      ...(isServedAsset(settings.faviconUrl)
-        ? [{ url: settings.faviconUrl, type: settings.faviconUrl.endsWith(".svg") ? "image/svg+xml" : "image/png", sizes: "any" }]
-        : []),
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
-      { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
       { url: "/icon-16.png", type: "image/png", sizes: "16x16" },
+      { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
       { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+      ...(cmsFavicon ? [cmsFavicon] : []),
     ],
     shortcut: [{ url: "/favicon.ico" }],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
