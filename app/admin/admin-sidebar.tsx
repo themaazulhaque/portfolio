@@ -11,6 +11,7 @@ const NAV = [
     items: [
       { href: '/admin/dashboard', label: 'Dashboard', icon: '◈' },
       { href: '/admin/dashboard/projects', label: 'Projects', icon: '◰' },
+      { href: '/admin/dashboard/about', label: 'About', icon: '◎' },
       { href: '/admin/dashboard/experience', label: 'Experience', icon: '◫' },
       { href: '/admin/dashboard/tech', label: 'Tech Stack', icon: '◱' },
       { href: '/admin/dashboard/skills', label: 'Skills', icon: '◎' },

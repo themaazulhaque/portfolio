@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "../../lib/gsap";
 import { revealClip } from "../../lib/reveal";
-import { availabilityLabel } from "../../lib/types";
+import { availabilityLabel, type PublicAbout } from "../../lib/types";
 
 const EASE = "power3.out";
 
@@ -11,20 +11,30 @@ interface AboutSectionProps {
   name?: string;
   location?: string;
   availability?: string;
-  portrait?: string;
+  about?: PublicAbout;
 }
 
 /**
  * 01 · ABOUT — oversized ghost word, editorial composition,
  * clip-reveal portrait, masked statement lines.
+ * All editorial copy comes from the About CMS; name, location and
+ * availability come from Settings so there is a single source of truth.
  */
-export function AboutSection({ name, location, availability, portrait }: AboutSectionProps) {
+export function AboutSection({ name, location, availability, about }: AboutSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const firstName = (name || "Maazul Haque").split(" ")[0];
-  const portraitSrc = portrait || "/frames/ezgif-frame-150.jpg";
   const locationValue = location || "Dhaka · Worldwide";
   const statusValue = availabilityLabel(availability || "available");
+
+  const kicker = about?.kicker || "Profile";
+  const ghostWord = about?.ghostWord || "PROFILE";
+  const heading = about?.heading || "About";
+  const caption = about?.portraitCaption || "Portrait · Frame 150";
+  const focus = about?.focus || "AI Products · Web platforms";
+  const paragraphs = about?.paragraphs?.filter((p) => p && p.trim().length > 0) ?? [];
+  const portraitSrc = about?.portrait || "/frames/ezgif-frame-150.jpg";
+  const portraitAlt = about?.portraitAlt?.trim() || `${name || "Maazul Haque"} — portrait`;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -106,16 +116,16 @@ export function AboutSection({ name, location, availability, portrait }: AboutSe
   return (
     <section className="section about" id="about" ref={sectionRef} aria-label="About">
       <div className="ghost-word" data-ghost aria-hidden="true">
-        PROFILE
+        {ghostWord}
       </div>
 
       <div className="container">
         <div className="about-top">
           <p className="kicker">
-            <span className="kicker-num">01</span> Profile
+            <span className="kicker-num">01</span> {kicker}
           </p>
           <h2 className="masthead" data-reveal>
-            About
+            {heading}
           </h2>
         </div>
 
@@ -128,7 +138,7 @@ export function AboutSection({ name, location, availability, portrait }: AboutSe
               <div className="portrait-img">
                 <img
                   src={portraitSrc}
-                  alt={`${name || "Maazul Haque"} — portrait`}
+                  alt={portraitAlt}
                   width={400}
                   height={500}
                   loading="lazy"
@@ -136,19 +146,20 @@ export function AboutSection({ name, location, availability, portrait }: AboutSe
                 />
               </div>
             </div>
-            <figcaption className="portrait-cap">Portrait · Frame 150</figcaption>
+            <figcaption className="portrait-cap">{caption}</figcaption>
           </figure>
 
           <div className="about-body">
             <p className="statement" data-lines>
-              {firstName} is a software and AI engineer who{" "}
-              <em className="serif-accent">designs, builds, and ships</em> products
-              that move fast and feel quiet.
+              {about?.statementLead || firstName + " is a software and AI engineer who"}{" "}
+              <em className="serif-accent">{about?.statementAccent || "designs, builds, and ships"}</em>{" "}
+              {about?.statementTail || "products that move fast and feel quiet."}
             </p>
-            <p className="about-paragraph" data-lines>
-              He works where interface meets intelligence — turning ideas into fast, precise, quiet
-              products. Eight years across the stack, from pixels to pipelines.
-            </p>
+            {paragraphs.map((paragraph, index) => (
+              <p className="about-paragraph" data-lines key={index}>
+                {paragraph}
+              </p>
+            ))}
 
             <dl className="detail-list">
               <div className="detail-row">
@@ -157,7 +168,7 @@ export function AboutSection({ name, location, availability, portrait }: AboutSe
               </div>
               <div className="detail-row">
                 <dt>Focus</dt>
-                <dd>AI Products · Web platforms</dd>
+                <dd>{focus}</dd>
               </div>
               <div className="detail-row">
                 <dt>Status</dt>

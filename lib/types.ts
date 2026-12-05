@@ -159,8 +159,26 @@ export interface PublicSettings {
   seoDescription: string;
   ogImageUrl: string;
   faviconUrl: string;
+  /** Legacy portrait URL (read-only). Editing lives in the About section. */
   aboutPortrait: string;
-  testimonialVideo: string;
+}
+
+// ==========================================
+// PUBLIC ABOUT
+// ==========================================
+export interface PublicAbout {
+  kicker: string;
+  ghostWord: string;
+  heading: string;
+  statementLead: string;
+  statementAccent: string;
+  statementTail: string;
+  paragraphs: string[];
+  focus: string;
+  portrait: string;
+  portraitAlt: string;
+  portraitCaption: string;
+  published: boolean;
 }
 
 // ==========================================
