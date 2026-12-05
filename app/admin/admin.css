@@ -144,8 +144,19 @@ tbody tr:hover td { background: var(--bg-2); }
 .badge-accent { background: var(--accent-dim); color: var(--accent); }
 
 /* ── TOGGLE ── */
-.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.toggle input { display: none; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; }
+/* Keep the checkbox in the accessibility tree — display:none would drop focus support. */
+.toggle input {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.toggle input:focus-visible + .toggle-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .toggle-track { width: 36px; height: 20px; background: var(--bg-3); border: 1px solid var(--border-2); border-radius: 10px; position: relative; transition: background 0.2s; }
 .toggle input:checked + .toggle-track { background: var(--accent); border-color: var(--accent); }
 .toggle-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }

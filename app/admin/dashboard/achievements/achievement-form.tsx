@@ -154,6 +154,7 @@ export function AchievementForm({ item, itemId }: Props) {
                   id="ach-published"
                   type="checkbox"
                   name="published"
+                  value="true"
                   checked={published}
                   onChange={(e) => setPublished(e.target.checked)}
                 />
