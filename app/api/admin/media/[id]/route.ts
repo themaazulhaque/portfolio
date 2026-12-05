@@ -1,11 +1,12 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { unlink } from 'fs/promises';
 import path from 'path';
 import { connectDB } from '@/lib/db';
 import { Media } from '@/lib/models';
 import { decrypt } from '@/lib/session';
 import { auditLog } from '@/lib/audit';
-import { isCloudinaryUrl, extractCloudinaryPublicId, deleteFromCloudinary } from '@/lib/cloudinary';
+import { isCloudinaryUrl, extractCloudinaryPublicId, getCloudinaryResourceType, deleteFromCloudinary } from '@/lib/cloudinary';
 import { isValidOrigin } from '@/lib/csrf';
 
 interface Params { params: Promise<{ id: string }> }
@@ -32,23 +33,32 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       const publicId = extractCloudinaryPublicId(media.url);
       if (publicId) {
         try {
-          await deleteFromCloudinary(publicId);
-        } catch {
-          // Cloudinary deletion failed — continue to remove DB record
+          const resourceType = getCloudinaryResourceType(media.url) ?? 'image';
+          await deleteFromCloudinary(publicId, resourceType);
+        } catch (error) {
+          // Keep the DB record removable even if storage cleanup fails, but
+          // surface the reason instead of hiding orphaning errors.
+          console.error('[media] Cloudinary delete failed', { id, publicId }, error);
         }
       }
     } else {
-      // Legacy local file
-      const filePath = path.join(process.cwd(), 'public', media.url);
-      try {
-        await unlink(filePath);
-      } catch {
-        // File may already be gone — continue
+      // Legacy local file. Resolve and verify the path stays inside /public.
+      const publicDir = path.resolve(process.cwd(), 'public');
+      const filePath = path.resolve(publicDir, `.${media.url}`);
+      if (filePath.startsWith(publicDir + path.sep)) {
+        try {
+          await unlink(filePath);
+        } catch {
+          // File may already be gone — continue
+        }
+      } else {
+        console.warn('[media] refusing to delete local file outside public/', media.url);
       }
     }
 
     await Media.findByIdAndDelete(id);
     await auditLog({ action: 'DELETE', resource: 'media', resourceId: id });
+    revalidatePath('/admin/dashboard/media');
 
     return NextResponse.json({ success: true });
   } catch {

@@ -7,6 +7,7 @@ import type { PublicTech } from "../../lib/types";
 
 interface StackSectionProps {
   tech: PublicTech[];
+  kickerNum?: string;
 }
 
 const BRAND_COLORS: Record<string, string> = {
@@ -64,7 +65,7 @@ function getBrandColor(name: string): string {
   return BRAND_COLORS[key] || "rgba(255, 255, 255, 0.6)";
 }
 
-export function StackSection({ tech }: StackSectionProps) {
+export function StackSection({ tech, kickerNum = "05" }: StackSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -135,7 +136,7 @@ export function StackSection({ tech }: StackSectionProps) {
       <div className="container section-head">
         <div>
           <p className="kicker">
-            <span className="kicker-num">04</span> Capabilities
+            <span className="kicker-num">{kickerNum}</span> Capabilities
           </p>
           <h2 className="masthead" data-reveal>
             Tech Stack

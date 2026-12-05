@@ -91,7 +91,8 @@ export async function deleteService(id: string): Promise<ActionState> {
   await requireAdmin();
   try {
     await connectDB();
-    await Service.findByIdAndDelete(id);
+    const deleted = await Service.findByIdAndDelete(id);
+    if (!deleted) return { error: 'Service not found. It may already have been deleted.' };
     await auditLog({ action: 'DELETE', resource: 'service', resourceId: id });
     revalidateSite();
     return { success: true };

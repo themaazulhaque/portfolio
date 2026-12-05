@@ -1205,6 +1205,138 @@ body.has-custom-cursor .project-card { cursor: none; }
 .sc-link span { display: inline-block; transition: transform 0.4s var(--ease-expo); }
 .sc-link:hover span { transform: translate(3px, -3px); }
 
+/* ---------- 04 · ACHIEVEMENTS — proof grid ---------- */
+.achievements { padding: var(--sp-section) 0; background: var(--bg-1); }
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(201, 169, 110, 0.08);
+  border: 1px solid rgba(201, 169, 110, 0.08);
+}
+
+.achievement-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  background: var(--bg-1);
+  padding: clamp(1.3rem, 2.4vw, 1.9rem);
+  overflow: hidden;
+  transition: background 0.5s var(--ease-expo);
+}
+.achievement-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent-warm), transparent);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.achievement-card:hover { background: var(--bg-2); }
+.achievement-card:hover::before { opacity: 1; }
+
+.ach-media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--bg-2);
+  border: 1px solid var(--hairline-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ach-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s var(--ease-expo);
+}
+.achievement-card:hover .ach-media img { transform: scale(1.04); }
+.ach-placeholder {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--accent-warm);
+  opacity: 0.75;
+}
+
+.ach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.ach-category,
+.ach-date {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-small);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-warm);
+}
+.ach-date { color: var(--fg-3); white-space: nowrap; }
+
+.ach-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.ach-title {
+  font-family: var(--font-sans);
+  font-weight: var(--w-light);
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  color: var(--fg-1);
+  transition: color 0.4s;
+}
+.achievement-card:hover .ach-title { color: var(--accent-warm); }
+.ach-issuer {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.ach-desc {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-body);
+  line-height: 1.7;
+  color: var(--fg-2);
+  max-width: 46ch;
+}
+.ach-credential-id {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-small);
+  letter-spacing: 0.06em;
+  color: var(--fg-3);
+}
+
+.ach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  margin-top: auto;
+  padding-top: 0.4rem;
+}
+.ach-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-1);
+}
+.ach-link span { transition: transform 0.4s var(--ease-expo); }
+.ach-link:hover { color: var(--accent-warm); }
+.ach-link:hover span { transform: translate(2px, -2px); }
+.ach-link--muted { color: var(--fg-2); }
+
 /* ---------- 06½ · CLIENT REVIEWS — 3D Coverflow Carousel ---------- */
 .reviews { padding: var(--sp-section) 0; background: var(--bg-1); }
 
@@ -1973,6 +2105,7 @@ body.has-custom-cursor .project-card { cursor: none; }
   .about-portrait { max-width: 520px; }
   .about-top .masthead { font-size: clamp(3.2rem, 13vw, 10rem); }
   .service-grid { grid-template-columns: repeat(2, 1fr); }
+  .achievement-grid { grid-template-columns: repeat(2, 1fr); }
   .contact-grid { grid-template-columns: 1fr; }
   .contact-right { padding-top: 0; }
   .review-carousel { min-height: 460px; }
@@ -1992,6 +2125,7 @@ body.has-custom-cursor .project-card { cursor: none; }
   .t-main { padding-top: 0; }
   .project-card { width: 84vw; }
   .service-grid { grid-template-columns: 1fr; }
+  .achievement-grid { grid-template-columns: 1fr; }
   .service-card { min-height: auto; }
   .footer-lower { grid-template-columns: 1fr; gap: 1.75rem; justify-items: center; text-align: center; }
   .footer-info { align-items: center; }

@@ -7,22 +7,38 @@ export function MessagesTable({ initialItems }: { initialItems: IMsg[] }) {
   const [items, setItems] = useState(initialItems);
   const [, startTransition] = useTransition();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
   function toggleRead(id: string, current: boolean) {
+    setError('');
     startTransition(async () => {
-      await markMessageRead(id, !current);
+      const res = await markMessageRead(id, !current);
+      if (res?.error) {
+        setError(res.error);
+        return;
+      }
       setItems((p) => p.map((x) => x._id === id ? { ...x, read: !current } : x));
     });
   }
   function handleDelete(id: string) {
     if (!confirm('Delete this message?')) return;
-    startTransition(async () => { await deleteMessage(id); setItems((p) => p.filter((x) => x._id !== id)); });
+    setError('');
+    startTransition(async () => {
+      const res = await deleteMessage(id);
+      if (res?.error) {
+        setError(res.error);
+        return;
+      }
+      setItems((p) => p.filter((x) => x._id !== id));
+    });
   }
 
   if (!items.length) return <div className="empty"><div className="empty-icon">◳</div><div className="empty-text">No messages yet</div></div>;
 
   return (
-    <div className="table-wrap">
+    <div>
+      {error && <div className="alert alert-error" role="alert" style={{ marginBottom: 12 }}>{error}</div>}
+      <div className="table-wrap">
       <table>
         <thead><tr><th style={{ width: 12 }}></th><th>From</th><th>Subject</th><th>Date</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
         <tbody>
@@ -58,6 +74,7 @@ export function MessagesTable({ initialItems }: { initialItems: IMsg[] }) {
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

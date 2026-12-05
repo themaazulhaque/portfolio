@@ -10,6 +10,7 @@ interface GalleryPickerProps {
 }
 
 interface UploadState {
+  id: string;
   file: File;
   url?: string;
   uploading: boolean;
@@ -34,38 +35,34 @@ export function GalleryPicker({ value = [], onChange, label, hint }: GalleryPick
   };
 
   const handleUpload = async (files: FileList) => {
-    const newUploads: UploadState[] = Array.from(files).map((file) => ({ file, uploading: true }));
+    const newUploads: UploadState[] = Array.from(files).map((file) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      file,
+      uploading: true,
+    }));
     setUploads((prev) => [...prev, ...newUploads]);
 
-    const uploadedUrls: string[] = [];
-    for (let i = 0; i < newUploads.length; i++) {
-      const entry = newUploads[i];
+    for (const entry of newUploads) {
       const fd = new FormData();
       fd.append('file', entry.file);
       try {
         const res = await fetch('/api/admin/media/upload', { method: 'POST', body: fd });
         const data = await res.json() as { media?: { url: string }; error?: string };
         if (data.media) {
-          uploadedUrls.push(data.media.url);
-          setUploads((prev) => prev.map((u, idx) => idx === newUploads.indexOf(entry) ? { ...u, url: data.media!.url, uploading: false } : u));
+          setUploads((prev) => prev.map((u) => u.id === entry.id ? { ...u, url: data.media!.url, uploading: false } : u));
         } else {
-          setUploads((prev) => prev.map((u, idx) => idx === newUploads.indexOf(entry) ? { ...u, error: data.error ?? 'Upload failed', uploading: false } : u));
+          setUploads((prev) => prev.map((u) => u.id === entry.id ? { ...u, error: data.error ?? 'Upload failed', uploading: false } : u));
         }
       } catch {
-        setUploads((prev) => prev.map((u, idx) => idx === newUploads.indexOf(entry) ? { ...u, error: 'Upload failed', uploading: false } : u));
+        setUploads((prev) => prev.map((u) => u.id === entry.id ? { ...u, error: 'Upload failed', uploading: false } : u));
       }
-    }
-
-    if (uploadedUrls.length > 0) {
-      const next = [...items, ...uploadedUrls];
-      emitChange(next);
     }
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragover(false);
-    if (e.target === e.currentTarget && e.dataTransfer.files.length) {
+    if (e.dataTransfer.files.length) {
       handleUpload(e.dataTransfer.files);
     }
   };
@@ -89,7 +86,6 @@ export function GalleryPicker({ value = [], onChange, label, hint }: GalleryPick
       .then((data: { media?: { url: string }; error?: string }) => {
         if (data.media) {
           setUploads((prev) => prev.map((u, i) => i === index ? { ...u, url: data.media!.url, uploading: false } : u));
-          emitChange([...items, data.media!.url]);
         } else {
           setUploads((prev) => prev.map((u, i) => i === index ? { ...u, error: data.error ?? 'Upload failed', uploading: false } : u));
         }
@@ -185,7 +181,7 @@ export function GalleryPicker({ value = [], onChange, label, hint }: GalleryPick
       >
         <div className="upload-zone-text" style={{ fontSize: 13 }}>Drop images or click to upload</div>
         <div className="upload-zone-hint" style={{ fontSize: 11, opacity: 0.6, marginTop: 2 }}>
-          Recommended: 1920 × 1080 px · 16:9 · JPG, PNG, WebP · Max 10 MB
+          Recommended: 1920 × 1080 px · 16:9 · JPG, PNG, WebP · Max 50 MB
         </div>
         {hint && <div className="upload-zone-hint">{hint}</div>}
       </div>

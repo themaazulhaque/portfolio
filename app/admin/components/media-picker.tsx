@@ -35,7 +35,9 @@ export function MediaPicker({ name, value = '', onChange, label, hint, accept = 
   const [fileName, setFileName] = useState('');
   const [fileSize, setFileSize] = useState(0);
   const [ratioWarning, setRatioWarning] = useState('');
+  const [previewError, setPreviewError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const pendingFileRef = useRef<File | null>(null);
 
   const checkAspectRatio = (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -62,6 +64,7 @@ export function MediaPicker({ name, value = '', onChange, label, hint, accept = 
     setError('');
     setFileName(file.name);
     setFileSize(file.size);
+    pendingFileRef.current = file;
     checkAspectRatio(file);
     const fd = new FormData();
     fd.append('file', file);
@@ -70,6 +73,7 @@ export function MediaPicker({ name, value = '', onChange, label, hint, accept = 
       const data = await res.json() as { media?: IMedia; error?: string };
       if (data.media) {
         setCurrentUrl(data.media.url);
+        setPreviewError(false);
         if (onChange) onChange(data.media.url);
       } else {
         setError(data.error ?? 'Upload failed');
@@ -91,13 +95,15 @@ export function MediaPicker({ name, value = '', onChange, label, hint, accept = 
     setFileName('');
     setFileSize(0);
     setRatioWarning('');
+    setPreviewError(false);
     if (onChange) onChange('');
   };
 
   const retryUpload = () => {
     setError('');
-    if (fileRef.current?.files?.length) {
-      handleUpload(fileRef.current.files[0]);
+    const file = pendingFileRef.current;
+    if (file) {
+      handleUpload(file);
     }
   };
 
@@ -118,7 +124,11 @@ export function MediaPicker({ name, value = '', onChange, label, hint, accept = 
           <div className="upload-zone-icon" style={{ fontSize: '24px' }}>↑</div>
           <div className="upload-zone-text">{uploading ? 'Uploading…' : 'Drop file or click to upload'}</div>
           <div className="upload-zone-hint" style={{ fontSize: 11, opacity: 0.6, marginTop: 4 }}>
-            Recommended: 1920 × 1080 px · 16:9 · JPG, PNG, WebP · Max 10 MB
+            {accept.includes('image')
+              ? 'Recommended: 1920 × 1080 px · 16:9 · JPG, PNG, WebP · Max 50 MB'
+              : accept.includes('pdf')
+                ? 'PDF · Max 50 MB'
+                : 'Max 50 MB'}
           </div>
           {hint && <div className="upload-zone-hint">{hint}</div>}
         </div>
@@ -128,8 +138,13 @@ export function MediaPicker({ name, value = '', onChange, label, hint, accept = 
             <video src={currentUrl} controls style={{ width: '100%', maxHeight: '200px', background: '#000' }} />
           ) : currentUrl.match(/\.pdf$/i) ? (
             <div style={{ padding: 20, textAlign: 'center', background: 'var(--bg-2)' }}>📄 PDF Document</div>
+          ) : previewError ? (
+            <div style={{ padding: 20, textAlign: 'center', background: 'var(--bg-2)', color: 'var(--text-3)', fontSize: 12, wordBreak: 'break-all' }}>
+              ⚠ Preview unavailable — the file may have been removed. Replace it or clear the field.
+              <div style={{ marginTop: 6, opacity: 0.7 }}>{currentUrl}</div>
+            </div>
           ) : (
-            <img src={currentUrl} alt="" style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', background: 'var(--bg-2)' }} />
+            <img src={currentUrl} alt="" onError={() => setPreviewError(true)} style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', background: 'var(--bg-2)' }} />
           )}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-2)', borderTop: '1px solid var(--border)' }}>
             <div style={{ fontSize: 12, color: 'var(--text-2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '60%' }}>

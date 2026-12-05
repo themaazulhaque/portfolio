@@ -7,13 +7,14 @@ import type { PublicSettings, PublicSocialLink } from "../../lib/types";
 interface FooterSectionProps {
   settings: PublicSettings;
   socialLinks: PublicSocialLink[];
+  kickerNum?: string;
 }
 
 /**
  * Footer — minimal · luxury. Large CTA, three-column lower band,
  * magnetic back-to-top. GSAP reveals on scroll.
  */
-export function FooterSection({ settings, socialLinks }: FooterSectionProps) {
+export function FooterSection({ settings, socialLinks, kickerNum = "09" }: FooterSectionProps) {
   const footerRef = useRef<HTMLElement | null>(null);
   const ownerName = settings.name || "Maazul Haque";
   const locationValue = settings.location || "Dhaka · Worldwide";
@@ -63,7 +64,7 @@ export function FooterSection({ settings, socialLinks }: FooterSectionProps) {
       <div className="container">
         <div className="footer-cta">
           <p className="kicker">
-            <span className="kicker-num">07</span> Start a project
+            <span className="kicker-num">{kickerNum}</span> Start a project
           </p>
           <a className="footer-cta-link" href="#contact">
             Have an idea?

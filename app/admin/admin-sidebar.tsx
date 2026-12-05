@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { logoutAction } from '@/app/actions/auth';
 
 const NAV = [
@@ -15,6 +15,7 @@ const NAV = [
       { href: '/admin/dashboard/tech', label: 'Tech Stack', icon: '◱' },
       { href: '/admin/dashboard/skills', label: 'Skills', icon: '◎' },
       { href: '/admin/dashboard/services', label: 'Services', icon: '◇' },
+      { href: '/admin/dashboard/achievements', label: 'Achievements', icon: '◆' },
     ],
   },
   {
@@ -37,10 +38,6 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
 
   function handleLogout() {
     startTransition(async () => {
@@ -84,6 +81,7 @@ export function AdminSidebar() {
                     key={item.href}
                     href={item.href}
                     className={`nav-item${active ? ' active' : ''}`}
+                    onClick={() => setIsOpen(false)}
                   >
                     <span style={{ fontSize: '16px', lineHeight: 1 }}>{item.icon}</span>
                     {item.label}

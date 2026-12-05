@@ -169,6 +169,35 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
+/* Demo credentials note (legacy CMS field) */
+.cs-demo {
+  margin-top: 1.6rem;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.9rem;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--hairline-2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.02);
+  max-width: 100%;
+}
+.cs-demo-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-small);
+  font-weight: 500;
+  letter-spacing: var(--track-ui-wide);
+  text-transform: uppercase;
+  color: var(--accent-warm);
+  white-space: nowrap;
+}
+.cs-demo-value {
+  font-family: var(--font-ui);
+  font-size: var(--text-ui-body);
+  color: var(--fg-2);
+  word-break: break-word;
+}
+
 /* ---------- Section Navigation (Horizontal) ---------- */
 .cs-section-nav {
   border-top: 1px solid var(--hairline-1);

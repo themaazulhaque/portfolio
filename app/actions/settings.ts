@@ -96,7 +96,8 @@ export async function upsertSocialLink(
     await connectDB();
     let savedId = id || undefined;
     if (id) {
-      await SocialLink.findByIdAndUpdate(id, parsed.data);
+      const updated = await SocialLink.findByIdAndUpdate(id, parsed.data);
+      if (!updated) return { error: 'Social link not found. It may have been deleted.' };
       await auditLog({ action: 'UPDATE', resource: 'social_link', resourceId: id });
     } else {
       const item = await SocialLink.create(parsed.data);
@@ -114,7 +115,8 @@ export async function deleteSocialLink(id: string): Promise<ActionState> {
   await requireAdmin();
   try {
     await connectDB();
-    await SocialLink.findByIdAndDelete(id);
+    const deleted = await SocialLink.findByIdAndDelete(id);
+    if (!deleted) return { error: 'Social link not found. It may already have been deleted.' };
     await auditLog({ action: 'DELETE', resource: 'social_link', resourceId: id });
     revalidateSite();
     return { success: true };

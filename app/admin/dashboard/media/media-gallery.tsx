@@ -4,6 +4,34 @@ import { useState, useRef, useTransition, useCallback } from 'react';
 
 interface IMedia { _id: string; filename: string; url: string; originalName: string; size: number; type: string; createdAt: string; }
 
+function MediaThumb({ item }: { item: IMedia }) {
+  const [failed, setFailed] = useState(false);
+
+  if (item.type !== 'image') {
+    return (
+      <div style={{ height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-3)', fontSize: 28 }}>
+        {item.type === 'video' ? '🎬' : '📄'}
+      </div>
+    );
+  }
+
+  if (failed) {
+    return (
+      <div
+        style={{ height: 100, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'var(--bg-3)', color: 'var(--text-3)', textAlign: 'center', padding: 8 }}
+        title={item.url}
+      >
+        <span aria-hidden="true" style={{ fontSize: 22 }}>⚠</span>
+        <span style={{ fontSize: 11, letterSpacing: '0.04em' }}>Asset unavailable</span>
+      </div>
+    );
+  }
+
+  return (
+    <img src={item.url} alt={item.originalName} loading="lazy" onError={() => setFailed(true)} />
+  );
+}
+
 export function MediaGallery({ initialItems }: { initialItems: IMedia[] }) {
   const [items, setItems] = useState(initialItems);
   const [dragover, setDragover] = useState(false);
@@ -66,7 +94,7 @@ export function MediaGallery({ initialItems }: { initialItems: IMedia[] }) {
       >
         <div className="upload-zone-icon">↑</div>
         <div className="upload-zone-text">{uploading ? 'Uploading…' : 'Drop files here or click to upload'}</div>
-        <div className="upload-zone-hint">Images, videos, PDFs · Max 10 MB each</div>
+        <div className="upload-zone-hint">Images, videos, PDFs · Max 50 MB each</div>
         <input ref={fileRef} type="file" multiple accept="image/*,video/*,.pdf" style={{ display: 'none' }} onChange={(e) => { if (e.target.files?.length) uploadFiles(e.target.files); }} />
       </div>
 
@@ -79,7 +107,7 @@ export function MediaGallery({ initialItems }: { initialItems: IMedia[] }) {
           {items.map((m) => (
             <div key={m._id} className="media-item">
               {m.type === 'image' ? (
-                <img src={m.url} alt={m.originalName} />
+                <MediaThumb item={m} />
               ) : (
                 <div style={{ height: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-3)', fontSize: 28 }}>
                   {m.type === 'video' ? '🎬' : '📄'}

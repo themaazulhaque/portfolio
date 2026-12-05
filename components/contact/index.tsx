@@ -19,6 +19,7 @@ type ContactRow = {
 interface ContactSectionProps {
   settings: PublicSettings;
   socialLinks: PublicSocialLink[];
+  kickerNum?: string;
 }
 
 function socialDisplay(url: string, platform: string): string {
@@ -68,7 +69,7 @@ function buildRows(settings: PublicSettings, socialLinks: PublicSocialLink[]): C
  * 06 · CONTACT — split editorial + form. Premium underline inputs
  * (scaleX 0 → 1 on focus), magnetic send button, GSAP stagger reveals.
  */
-export function ContactSection({ settings, socialLinks }: ContactSectionProps) {
+export function ContactSection({ settings, socialLinks, kickerNum = "08" }: ContactSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const rows = buildRows(settings, socialLinks);
 
@@ -119,7 +120,7 @@ export function ContactSection({ settings, socialLinks }: ContactSectionProps) {
     <section className="section contact" id="contact" ref={sectionRef} aria-label="Contact">
       <div className="container">
         <p className="kicker">
-          <span className="kicker-num">06</span> Contact
+          <span className="kicker-num">{kickerNum}</span> Contact
         </p>
 
         <div className="contact-grid">

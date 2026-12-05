@@ -429,6 +429,45 @@ const ReviewSchema = new Schema<IReview>(
 );
 
 // ==========================================
+// ACHIEVEMENT
+// ==========================================
+export interface IAchievement {
+  _id: mongoose.Types.ObjectId;
+  title: string;
+  issuer?: string;
+  category?: string;
+  issueDate?: string;
+  credentialId?: string;
+  credentialUrl?: string;
+  description?: string;
+  image?: string;
+  pdfUrl?: string;
+  order: number;
+  published: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const AchievementSchema = new Schema<IAchievement>(
+  {
+    title: { type: String, required: true, trim: true },
+    issuer: { type: String, default: '', trim: true },
+    category: { type: String, default: '', trim: true },
+    issueDate: { type: String, default: '', trim: true },
+    credentialId: { type: String, default: '', trim: true },
+    credentialUrl: { type: String },
+    description: { type: String, default: '' },
+    image: { type: String, default: '' },
+    pdfUrl: { type: String },
+    order: { type: Number, default: 0 },
+    published: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
+AchievementSchema.index({ published: 1, order: 1 });
+
+// ==========================================
 // MODEL FACTORIES (prevent re-registration)
 // ==========================================
 function model<T>(name: string, schema: Schema): Model<T> {
@@ -448,6 +487,7 @@ export const SocialLink = model<ISocialLink>('SocialLink', SocialLinkSchema);
 export const AuditLog = model<IAuditLog>('AuditLog', AuditLogSchema);
 export const Testimonial = model<ITestimonial>('Testimonial', TestimonialSchema);
 export const Review = model<IReview>('Review', ReviewSchema);
+export const Achievement = model<IAchievement>('Achievement', AchievementSchema);
 
 // ==========================================
 // PUSH SUBSCRIPTION

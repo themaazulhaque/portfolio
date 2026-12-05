@@ -57,9 +57,25 @@ export async function uploadToCloudinary(
   });
 }
 
-export async function deleteFromCloudinary(publicId: string): Promise<void> {
+export async function deleteFromCloudinary(
+  publicId: string,
+  resourceType: 'image' | 'video' | 'raw' = 'image'
+): Promise<void> {
   configureCloudinary();
-  await cloudinary.uploader.destroy(publicId);
+  await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+}
+
+/** Detect the Cloudinary resource type from a delivery URL. */
+export function getCloudinaryResourceType(url: string): 'image' | 'video' | 'raw' | null {
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.endsWith('cloudinary.com')) return null;
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    const type = parts.find((p) => p === 'image' || p === 'video' || p === 'raw');
+    return (type as 'image' | 'video' | 'raw' | undefined) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function extractCloudinaryPublicId(url: string): string | null {
@@ -74,12 +90,14 @@ export function extractCloudinaryPublicId(url: string): string | null {
     if (parts.length < 3) return null;
     const typeIndex = parts.findIndex((p) => ['image', 'video', 'raw'].includes(p));
     if (typeIndex === -1) return null;
+    const resourceType = parts[typeIndex];
     const remaining = parts.slice(typeIndex + 1);
     // Skip version segment if present (starts with 'v')
     const start = remaining[0]?.startsWith('v') && /^v\d+$/.test(remaining[0]) ? 1 : 0;
     const publicIdParts = remaining.slice(start);
-    // Remove the file extension from the last part
-    if (publicIdParts.length > 0) {
+    // Raw assets keep their extension in the public_id; image/video delivery
+    // URLs append the format, so strip it for those types.
+    if (resourceType !== 'raw' && publicIdParts.length > 0) {
       const last = publicIdParts[publicIdParts.length - 1];
       const dotIndex = last.lastIndexOf('.');
       if (dotIndex > 0) {
