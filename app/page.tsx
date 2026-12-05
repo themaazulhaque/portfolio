@@ -17,13 +17,14 @@ import {
   getPublicServices,
   getPublicTech,
   getPublicReviews,
-  getPublicAchievements
+  getPublicAchievements,
+  getPublicAbout
 } from "../lib/cms";
 
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const [settings, socialLinks, projects, experiences, services, tech, reviews, achievements] = await Promise.all([
+  const [settings, socialLinks, projects, experiences, services, tech, reviews, achievements, about] = await Promise.all([
     getPublicSettings(),
     getPublicSocialLinks(),
     getPublicProjects(),
@@ -31,7 +32,8 @@ export default async function Page() {
     getPublicServices(),
     getPublicTech(),
     getPublicReviews(),
-    getPublicAchievements()
+    getPublicAchievements(),
+    getPublicAbout()
   ]);
 
   // The achievements chapter is optional. Shift the section numerals so the
@@ -53,7 +55,7 @@ export default async function Page() {
           name={settings.name}
           location={settings.location}
           availability={settings.availability}
-          portrait={settings.aboutPortrait}
+          about={about}
         />
         <ProjectsSection projects={projects} />
         <ExperienceSection experiences={experiences} />

@@ -294,8 +294,11 @@ export interface ISiteSettings {
   seoDescription?: string;
   ogImageUrl?: string;
   faviconUrl?: string;
+  /**
+   * Legacy portrait URL. Editing moved to the dedicated About section — this
+   * field is kept read-only so an already-saved image is never lost.
+   */
   aboutPortrait?: string;
-  testimonialVideo?: string;
   updatedAt: Date;
 }
 
@@ -313,7 +316,55 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     ogImageUrl: { type: String },
     faviconUrl: { type: String },
     aboutPortrait: { type: String, default: '' },
-    testimonialVideo: { type: String, default: '' },
+  },
+  { timestamps: true }
+);
+
+// ==========================================
+// ABOUT (single document, like SiteSettings)
+// ==========================================
+export interface IAbout {
+  _id: mongoose.Types.ObjectId;
+  /** Kicker label above the section heading, e.g. "Profile". */
+  kicker: string;
+  /** Oversized decorative word behind the section. */
+  ghostWord: string;
+  /** Section heading, e.g. "About". */
+  heading: string;
+  /** Statement opening line. */
+  statementLead: string;
+  /** Highlighted fragment rendered in the display serif. */
+  statementAccent: string;
+  /** Statement closing line. */
+  statementTail: string;
+  /** Supporting paragraphs shown under the statement. */
+  paragraphs: string[];
+  /** "Focus" row value in the detail list. */
+  focus: string;
+  /** Portrait image URL. */
+  portrait: string;
+  /** Alternative text for the portrait image. */
+  portraitAlt: string;
+  /** Figcaption under the portrait. */
+  portraitCaption: string;
+  published: boolean;
+  updatedAt: Date;
+}
+
+const AboutSchema = new Schema<IAbout>(
+  {
+    kicker: { type: String, default: 'Profile', trim: true },
+    ghostWord: { type: String, default: 'PROFILE', trim: true },
+    heading: { type: String, default: 'About', trim: true },
+    statementLead: { type: String, default: '', trim: true },
+    statementAccent: { type: String, default: '', trim: true },
+    statementTail: { type: String, default: '', trim: true },
+    paragraphs: { type: [String], default: [] },
+    focus: { type: String, default: '', trim: true },
+    portrait: { type: String, default: '' },
+    portraitAlt: { type: String, default: '' },
+    portraitCaption: { type: String, default: '', trim: true },
+    published: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
@@ -483,6 +534,7 @@ export const Tech = model<ITech>('Tech', TechSchema);
 export const Media = model<IMedia>('Media', MediaSchema);
 export const ContactMessage = model<IContactMessage>('ContactMessage', ContactMessageSchema);
 export const SiteSettings = model<ISiteSettings>('SiteSettings', SiteSettingsSchema);
+export const About = model<IAbout>('About', AboutSchema);
 export const SocialLink = model<ISocialLink>('SocialLink', SocialLinkSchema);
 export const AuditLog = model<IAuditLog>('AuditLog', AuditLogSchema);
 export const Testimonial = model<ITestimonial>('Testimonial', TestimonialSchema);

@@ -32,10 +32,33 @@ export async function generateMetadata(): Promise<Metadata> {
     ? settings.ogImageUrl
     : `${PRODUCTION_URL}/favicon.svg`;
 
+  /**
+   * Icon chain. A CMS-uploaded favicon still wins when present, but the
+   * built-in set is always declared so browsers, the web manifest and search
+   * engines can each pick the format and size they need. Declaring these here
+   * (rather than with hand-written <link> tags) keeps a single source of
+   * truth and avoids duplicate/conflicting rel="icon" declarations.
+   */
+  const icons: Metadata["icons"] = {
+    icon: [
+      ...(isServedAsset(settings.faviconUrl)
+        ? [{ url: settings.faviconUrl, type: settings.faviconUrl.endsWith(".svg") ? "image/svg+xml" : "image/png", sizes: "any" }]
+        : []),
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon-16.png", type: "image/png", sizes: "16x16" },
+      { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    shortcut: [{ url: "/favicon.ico" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  };
+
   return {
     title,
     description,
     metadataBase: new URL(PRODUCTION_URL),
+    icons,
+    manifest: "/manifest.json",
     alternates: {
       canonical: PRODUCTION_URL,
     },
@@ -88,9 +111,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const settings = await getPublicSettings();
 
   const name = settings.name || "Maazul Haque";
-  const faviconUrl = isServedAsset(settings.faviconUrl)
-    ? settings.faviconUrl
-    : "/favicon.svg";
   const sameAs = (await getPublicSocialLinks())
     .filter((link) => link.visible && link.url)
     .map((link) => link.url);
@@ -151,11 +171,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
-        <link
-          rel="icon"
-          href={faviconUrl}
-          type={faviconUrl.endsWith(".svg") ? "image/svg+xml" : undefined}
-        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
@@ -163,8 +178,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
           rel="stylesheet"
         />
         <link rel="preload" href="https://fonts.gstatic.com/s/cinzel/v23/8vIU7ww63mVu7gtR-kwKxNvkNOjw-tbnTYrvDE5ZdqU.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="apple-touch-icon" href={faviconUrl} />
         <meta name="theme-color" content="#060608" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

@@ -299,10 +299,32 @@ export const SiteSettingsSchema = z.object({
   seoDescription: z.string().optional(),
   ogImageUrl: z.string().optional(),
   faviconUrl: z.string().optional(),
+  /**
+   * Legacy portrait URL, retained only for backward-compatible reads. Editing
+   * happens in the About section via `AboutSchema`; Settings no longer writes it.
+   */
   aboutPortrait: z.string().optional().or(z.literal('')),
-  testimonialVideo: z.string().optional().or(z.literal('')),
 });
 export type SiteSettingsInput = z.infer<typeof SiteSettingsSchema>;
+
+// ==========================================
+// ABOUT (public profile section)
+// ==========================================
+export const AboutSchema = z.object({
+  kicker: z.string().trim().min(1, 'Kicker is required').max(60, 'Kicker is too long'),
+  ghostWord: z.string().trim().max(60, 'Ghost word is too long').optional().or(z.literal('')),
+  heading: z.string().trim().min(1, 'Heading is required').max(120, 'Heading is too long'),
+  statementLead: z.string().trim().max(400, 'Statement is too long').optional().or(z.literal('')),
+  statementAccent: z.string().trim().max(200, 'Accent is too long').optional().or(z.literal('')),
+  statementTail: z.string().trim().max(400, 'Statement is too long').optional().or(z.literal('')),
+  paragraphs: z.array(z.string().trim().max(2000, 'Paragraph is too long')).default([]),
+  focus: z.string().trim().max(200, 'Focus is too long').optional().or(z.literal('')),
+  portrait: z.string().trim().max(1000).optional().or(z.literal('')),
+  portraitAlt: z.string().trim().max(200, 'Alternative text is too long').optional().or(z.literal('')),
+  portraitCaption: z.string().trim().max(200, 'Caption is too long').optional().or(z.literal('')),
+  published: z.boolean().default(true),
+});
+export type AboutInput = z.infer<typeof AboutSchema>;
 
 // ==========================================
 // SOCIAL LINK

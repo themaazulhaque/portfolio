@@ -8,6 +8,7 @@ import {
   Skill,
   Tech,
   SiteSettings,
+  About,
   SocialLink,
   Review,
   Achievement,
@@ -27,6 +28,7 @@ import type {
   PublicProject,
   PublicService,
   PublicSettings,
+  PublicAbout,
   PublicSkill,
   PublicSocialLink,
   PublicTech,
@@ -47,7 +49,27 @@ export const DEFAULT_SETTINGS: PublicSettings = {
   ogImageUrl: '',
   faviconUrl: '',
   aboutPortrait: '',
-  testimonialVideo: '',
+};
+
+/**
+ * Default copy for the About section. These values mirror the long-standing
+ * public content so a missing/empty About document never renders blanks.
+ */
+export const DEFAULT_ABOUT: PublicAbout = {
+  kicker: 'Profile',
+  ghostWord: 'PROFILE',
+  heading: 'About',
+  statementLead: 'Maazul is a software and AI engineer who',
+  statementAccent: 'designs, builds, and ships',
+  statementTail: 'products that move fast and feel quiet.',
+  paragraphs: [
+    'He works where interface meets intelligence — turning ideas into fast, precise, quiet products. Eight years across the stack, from pixels to pipelines.',
+  ],
+  focus: 'AI Products · Web platforms',
+  portrait: '',
+  portraitAlt: '',
+  portraitCaption: 'Portrait · Frame 150',
+  published: true,
 };
 
 function padNum(index: number): string {
@@ -93,6 +115,46 @@ export const getPublicSocialLinks = cache(async (): Promise<PublicSocialLink[]> 
   } catch (error) {
     reportCmsFailure('getPublicSocialLinks', error);
     return [];
+  }
+});
+
+/**
+ * Returns the About section content. Falls back to `DEFAULT_ABOUT` when the
+ * document is missing (or the DB is unavailable) so the public section always
+ * renders the original editorial copy instead of blanks.
+ *
+ * `portrait` falls back to the legacy `SiteSettings.aboutPortrait` value so an
+ * image uploaded before this section existed keeps working with no migration.
+ */
+export const getPublicAbout = cache(async (): Promise<PublicAbout> => {
+  try {
+    await connectDB();
+    const doc = await About.findOne().lean();
+    if (!doc) return { ...DEFAULT_ABOUT };
+
+    const plain = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>;
+    const settings = await getPublicSettings();
+    const legacyPortrait = settings.aboutPortrait;
+
+    return {
+      kicker: cleanString(plain.kicker) || DEFAULT_ABOUT.kicker,
+      ghostWord: cleanString(plain.ghostWord) || DEFAULT_ABOUT.ghostWord,
+      heading: cleanString(plain.heading) || DEFAULT_ABOUT.heading,
+      statementLead: cleanString(plain.statementLead) || DEFAULT_ABOUT.statementLead,
+      statementAccent: cleanString(plain.statementAccent) || DEFAULT_ABOUT.statementAccent,
+      statementTail: cleanString(plain.statementTail) || DEFAULT_ABOUT.statementTail,
+      paragraphs: Array.isArray(plain.paragraphs)
+        ? plain.paragraphs.map((p) => cleanString(p)).filter(Boolean)
+        : DEFAULT_ABOUT.paragraphs,
+      focus: cleanString(plain.focus) || DEFAULT_ABOUT.focus,
+      portrait: servedMediaUrl(cleanString(plain.portrait) || legacyPortrait),
+      portraitAlt: cleanString(plain.portraitAlt),
+      portraitCaption: cleanString(plain.portraitCaption) || DEFAULT_ABOUT.portraitCaption,
+      published: plain.published !== false,
+    };
+  } catch (error) {
+    reportCmsFailure('getPublicAbout', error);
+    return { ...DEFAULT_ABOUT };
   }
 });
 
